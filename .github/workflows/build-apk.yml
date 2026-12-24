@@ -42,12 +42,12 @@ jobs:
           python3 - << 'PY'
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p, "r", encoding="utf-8").read()
-          tag = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4251666585855322~2432827147
-          "/>\n    </application>'
+          tag = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4251666585855322~2432827147"/>\n    </application>'
           if "com.google.android.gms.ads.APPLICATION_ID" not in s:
               s = s.replace("</application>", tag, 1)
               open(p, "w", encoding="utf-8").write(s)
           PY
+          grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         working-directory: android
