@@ -1,0 +1,61 @@
+name: Build KasaGo APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare web folder
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Install Capacitor & AdMob
+        run: npm install --no-audit --no-fund
+
+      - name: Init Capacitor & Add Android
+        run: |
+          npx cap init "KasaGo" "com.cavus27.kasago" --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Inject AdMob App ID
+        run: |
+          python3 - << 'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, "r", encoding="utf-8").read()
+          tag = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-425166585855322~2432827147"/>\n    </application>'
+          if "com.google.android.gms.ads.APPLICATION_ID" not in s:
+              s = s.replace("</application>", tag, 1)
+              open(p, "w", encoding="utf-8").write(s)
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KasaGo-AdMob-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
