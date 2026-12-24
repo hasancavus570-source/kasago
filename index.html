@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>KasaGo — Trade & Empire</title>
+<style>
+:root{
+  --bg:#090d16;--bg2:#0f1625;--card:#151f33;--card2:#1c2942;
+  --line:rgba(148,163,184,.13);--txt:#f1f5f9;--mut:#94a3b8;
+  --em:#10b981;--em2:#059669;--amb:#f59e0b;--cy:#06b6d4;--rose:#ef4444;--ind:#6366f1;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;background:radial-gradient(circle at 50% 0%,#16233d 0%,var(--bg) 58%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;height:100%;overflow:hidden}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;background:rgba(9,13,22,.82);box-shadow:0 0 60px rgba(0,0,0,.65);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+
+/* Top Header */
+header{padding:calc(10px + var(--safe-t)) 14px 10px;background:rgba(15,22,37,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:20;flex-shrink:0}
+.h-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--em),var(--cy));display:grid;place-items:center;font-size:16px;font-weight:900;color:#041016;box-shadow:0 4px 14px rgba(16,185,129,.35)}
+.h-acts{display:flex;align-items:center;gap:6px}
+.pill-btn{border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:12px;font-weight:700;padding:5px 9px;border-radius:99px;cursor:pointer}
+.pill-btn:active{transform:scale(.94)}
+.stats-strip{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:6px;margin-top:9px}
+.sbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 9px;min-width:0}
+.sbox .lbl{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.sbox .val{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.val.em{color:#34d399}.val.amb{color:#fbbf24}.val.cy{color:#38bdf8}
+
+/* News Ticker */
+.ticker{background:linear-gradient(90deg,rgba(16,185,129,.12),rgba(6,182,212,.09));border-bottom:1px solid var(--line);padding:5px 14px;font-size:11.5px;color:#cbd5e1;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 8px var(--em);flex-shrink:0;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+#tickerTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Main Scrollable Area */
+main{flex:1;overflow-y:auto;padding:12px 13px calc(80px + var(--safe-b));scroll-behavior:smooth}
+main::-webkit-scrollbar{width:0}
+
+/* Cards & Section Titles */
+.sec-t{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 9px;font-size:13px;font-weight:800;color:#cbd5e1;letter-spacing:.2px}
+.sec-t small{color:var(--mut);font-weight:600;font-size:11px}
+.card{background:linear-gradient(180deg,var(--card) 0%,#121a2b 100%);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.hero{background:linear-gradient(135deg,#0f2a2e 0%,#12203b 55%,#1a1636 100%);border:1px solid rgba(16,185,129,.28);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.22),transparent 70%);pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.4px}
+.hero p{margin:3px 0 0;font-size:12px;color:#94a3b8}
+.bar{height:7px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--em));border-radius:99px;transition:width .25s}
+
+/* Home App Grid */
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.app-ic{display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;border:none;color:var(--txt);cursor:pointer;padding:4px 2px}
+.app-ic .sq{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:24px;border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 18px rgba(0,0,0,.3);position:relative;transition:transform .12s}
+.app-ic:active .sq{transform:scale(.9)}
+.app-ic span{font-size:11px;font-weight:700;color:#cbd5e1;text-align:center}
+.badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--rose);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg2)}
+
+/* Buttons */
+.btn{border:none;border-radius:12px;padding:10px 13px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s,opacity .15s;color:#fff;background:var(--card2)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn-em{background:linear-gradient(135deg,var(--em),var(--em2));color:#041a13;box-shadow:0 4px 14px rgba(16,185,129,.28)}
+.btn-cy{background:linear-gradient(135deg,#0891b2,#0284c7)}
+.btn-amb{background:linear-gradient(135deg,#f59e0b,#d97706);color:#1f1100}
+.btn-rose{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#e2e8f0}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:10px}
+.w100{width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gap6{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* Deal / Property Rows */
+.item{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 11px;margin-bottom:9px}
+.item-ic{width:46px;height:46px;border-radius:13px;background:var(--card2);display:grid;place-items:center;font-size:24px;flex-shrink:0;border:1px solid rgba(255,255,255,.07)}
+.item-mid{flex:1;min-width:0}
+.item-name{font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.item-sub{font-size:11.5px;color:var(--mut);margin-top:2px}
+.tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:.2px}
+.tag-hot{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+.tag-rare{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(245,158,11,.3)}
+.tag-up{background:rgba(6,182,212,.15);color:#38bdf8}
+.tag-dn{background:rgba(239,68,68,.15);color:#f87171}
+.item-r{text-align:right;flex-shrink:0}
+.price{font-weight:900;font-size:14px;color:#fff}
+.old-p{font-size:10.5px;color:var(--mut);text-decoration:line-through}
+
+/* Filter chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chips::-webkit-scrollbar{height:0}
+.chip{border:1px solid var(--line);background:var(--card);color:#cbd5e1;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:99px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--em);color:#041a13;border-color:var(--em)}
+
+/* Bottom Nav */
+nav{position:absolute;bottom:0;left:0;right:0;height:calc(64px + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(12,18,30,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:25}
+nav button{background:none;border:none;color:var(--mut);font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative}
+nav button .ni{font-size:20px;line-height:1;transition:transform .12s}
+nav button.on{color:#34d399}
+nav button.on .ni{transform:translateY(-2px) scale(1.08)}
+
+/* Modal & Toast */
+.modal-bg{position:absolute;inset:0;background:rgba(2,6,15,.72);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.modal-bg.on{display:flex}
+.modal{width:100%;max-height:84vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 -10px 40px rgba(0,0,0,.55);animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h3{margin:0 0 6px;font-size:17px;font-weight:900}
+.offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#toast{position:absolute;top:calc(74px + var(--safe-t));left:50%;transform:translateX(-50%) translateY(-10px);background:#0f172a;border:1px solid rgba(52,211,153,.4);color:#fff;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:99px;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .2s;z-index:60;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{border-color:rgba(239,68,68,.55);color:#fecaca}
+
+/* Input */
+input[type=number],input[type=range]{width:100%;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:11px;padding:9px 11px;font-size:14px;font-weight:700;outline:none}
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:7px}
+.rank-row.me{border-color:rgba(16,185,129,.55);background:linear-gradient(90deg,rgba(16,185,129,.14),var(--card))}
+.rk-n{width:26px;height:26px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-weight:900;font-size:12px;flex-shrink:0}
+.rk-1{background:#f59e0b;color:#1c1000}.rk-2{background:#cbd5e1;color:#0f172a}.rk-3{background:#b45309;color:#fff}
+.empty{text-align:center;color:var(--mut);padding:26px 12px;font-size:13px}
+.empty b{display:block;color:#cbd5e1;font-size:14.5px;margin-bottom:4px}
+.spark{width:100%;height:72px;display:block}
+.note{font-size:11px;color:var(--mut);line-height:1.4;background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+.ev-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:14px;margin-bottom:10px;font-size:12px;font-weight:800;border:1px solid rgba(245,158,11,.35);background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(16,185,129,.1))}
+.ev-banner.dn{border-color:rgba(239,68,68,.4);background:linear-gradient(90deg,rgba(239,68,68,.18),rgba(15,23,42,.5))}
+.cond-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:4px;max-width:130px}
+.cond-bar>i{display:block;height:100%;border-radius:99px}
+input[type=text],select{width:100%;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:11px;padding:9px 11px;font-size:14px;font-weight:700;outline:none}
+.prof-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#38bdf8;background:rgba(6,182,212,.14);border:1px solid rgba(6,182,212,.3);padding:2px 8px;border-radius:99px;margin-top:4px;cursor:pointer}
+
+.subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 10px}
+.subtab{padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;text-align:center}
+.subtab.on{background:rgba(16,185,129,.16);border-color:var(--em);color:#ecfdf5}
+.map-box{background:linear-gradient(180deg,#0c1526 0%,#08101c 100%);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px}
+.map-node{cursor:pointer;transition:.15s transform}
+.map-node:active{transform:scale(.95)}
+.city-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.city-card.locked{opacity:.72}
+.city-card.sel{border-color:var(--cy);box-shadow:0 0 0 1px rgba(6,182,212,.25)}
+.bbar-bg{height:8px;border-radius:999px;background:#1e293b;overflow:hidden;margin-top:6px}
+.bbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#f59e0b);transition:width .6s linear}
+.bbar-fill.done{background:linear-gradient(90deg,#06b6d4,#10b981)}
+.stars{color:#fbbf24;letter-spacing:1px;font-size:12px}
+.stars .off{color:#334155}
+.comp-bar{height:7px;border-radius:999px;background:#1e293b;overflow:hidden;margin-top:5px}
+.comp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#06b6d4,#10b981)}
+.pill-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.mini-tag{font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(148,163,184,.14);color:#cbd5e1;font-weight:700}
+.mini-tag.ok{background:rgba(16,185,129,.16);color:#6ee7b7}
+.mini-tag.lk{background:rgba(245,158,11,.16);color:#fcd34d}
+.mini-tag.cy{background:rgba(6,182,212,.16);color:#67e8f9}
+
+.bcat-bar{display:flex;gap:5px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.bcat-bar::-webkit-scrollbar{display:none}
+.bcat-pill{flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:11px;font-weight:700;cursor:pointer}
+.bcat-pill.on{background:rgba(16,185,129,.18);border-color:var(--em);color:#ecfdf5}
+.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}
+.cstat{background:rgba(15,23,42,.55);border:1px solid var(--line);border-radius:9px;padding:6px;text-align:center}
+.cstat .lbl{font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.cstat .val{font-size:12.5px;font-weight:800;margin-top:1px}
+.nowrap{white-space:nowrap}
+
+/* Responsive Landscape (Yatay Mod) Dashboard */
+@media (min-width: 700px) and (orientation: landscape), (min-width: 900px){
+  .app{max-width:100% !important;width:100%;height:100vh;border-radius:0;display:grid !important;grid-template-columns:84px 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"nav head" "nav tick" "nav main"}
+  header{grid-area:head;padding:8px 16px !important;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .stats-strip{margin-top:0 !important;flex:1;max-width:440px}
+  .ticker{grid-area:tick;padding:5px 16px !important}
+  main#view{grid-area:main;padding:12px 16px 24px !important;overflow-y:auto}
+  nav#nav{grid-area:nav;position:static !important;flex-direction:column !important;height:100vh !important;border-top:none !important;border-right:1px solid var(--line);justify-content:flex-start !important;padding:14px 4px !important;gap:10px}
+  nav#nav button{width:100%;padding:10px 4px !important;border-radius:12px}
+  .bgrid-land{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+.led-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px}
+.led-bar{height:7px;border-radius:999px;background:#1e293b;overflow:hidden;margin:3px 0 8px}
+.led-in{height:100%;border-radius:999px;background:#10b981}
+.led-out{height:100%;border-radius:999px;background:#f43f5e}
+.dist-card{background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(15,23,42,.9));border:1px solid rgba(245,158,11,.45);border-radius:13px;padding:10px;margin-bottom:10px}
+.cevent-bar{background:rgba(6,182,212,.14);border:1px solid rgba(6,182,212,.38);color:#cffafe;border-radius:10px;padding:7px 10px;font-size:11.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+main#view{padding-bottom:92px !important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="h-row">
+      <div class="brand"><div class="logo">K</div><span>KasaGo</span></div>
+      <div class="h-acts">
+        <button class="pill-btn" id="btnDiff" type="button" style="border-color:rgba(245,158,11,.45);color:#fbbf24">🟡</button>
+        <button class="pill-btn" id="btnLang" type="button">TR</button>
+        <button class="pill-btn" id="btnMute" type="button">🔊</button>
+        <button class="pill-btn" id="btnMenu" type="button">⚙️</button>
+      </div>
+    </div>
+    <div class="stats-strip">
+      <div class="sbox"><div class="lbl" id="lblCash">Nakit</div><div class="val em" id="vCash">₺0</div></div>
+      <div class="sbox"><div class="lbl" id="lblNet">Servet</div><div class="val amb" id="vNet">₺0</div></div>
+      <div class="sbox"><div class="lbl" id="lblPass">Gelir/dk</div><div class="val cy" id="vPass">+₺0</div></div>
+    </div>
+  </header>
+
+  <div class="ticker"><span class="dot"></span><span id="tickerTxt"></span></div>
+  <main id="view"></main>
+
+  <nav id="nav">
+    <button data-t="home" class="on"><span class="ni">🏠</span><span data-i18n="navHome">Ana</span></button>
+    <button data-t="market"><span class="ni">🛒</span><span data-i18n="navMarket">Pazar</span></button>
+    <button data-t="inv"><span class="ni">📦</span><span data-i18n="navInv">Depo</span></button>
+    <button data-t="estate"><span class="ni">🏢</span><span data-i18n="navEstate">Şehir</span></button>
+    <button data-t="bank"><span class="ni">🏦</span><span data-i18n="navBank">Banka</span></button>
+  </nav>
+
+  <div id="toast"></div>
+  <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const SAVE_KEY = 'kasago_save_v1';
+window.KASAGO_CONFIG = {
+  version: '7.4',
+  admob: {
+    appId: 'ca-app-pub-425166585855322~2432827147',
+    rewardedId: 'ca-app-pub-425166585855322/1666540382',
+    testRewardedId: 'ca-app-pub-3940256099942544/5224354917',
+    testMode: true
+  },
+  firebase: {
+    apiKey: "AIzaSyC0fKxGDDddbNUY2_PJeB_NGBIWj7eStmU",
+    authDomain: "kasago-game.firebaseapp.com",
+    databaseURL: "https://kasago-game-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "kasago-game",
+    storageBucket: "kasago-game.firebasestorage.app",
+    messagingSenderId: "555576648053",
+    appId: "1:555576648053:web:006af5ab447252d2e0733c"
+  }
+};
+const FB = window.KASAGO_CONFIG.firebase;
+const AUTH_KEY = 'kasago_fb_auth_v1';
+const DIFFS = {
+  easy:   { tr:'Çırak',          en:'Rookie', tax:0.02, upkeep:0.5, loanRate:0.015, icon:'🟢' },
+  normal: { tr:'Emlakçı',        en:'Broker', tax:0.06, upkeep:1.0, loanRate:0.03,  icon:'🟡' },
+  hard:   { tr:'Kurt Girişimci', en:'Tycoon', tax:0.13, upkeep:2.2, loanRate:0.055, icon:'🔴' }
+};
+const DIFF_ORDER = ['easy','normal','hard'];
+const LEAGUES = [
+  { min:0,        icon:'🥉', tr:'Bronz',  en:'Bronze' },
+  { min:100000,   icon:'🥈', tr:'Gümüş',  en:'Silver' },
+  { min:500000,   icon:'🥇', tr:'Altın',  en:'Gold' },
+  { min:2000000,  icon:'💎', tr:'Elmas',  en:'Diamond' },
+  { min:10000000, icon:'👑', tr:'Baron',  en:'Baron' }
+];
+const ACH_LIST = [
+  { id:'first_trade', icon:'🤝', tr:'İlk Al-Sat', en:'First Flip', check:s=>s.stats.trades>=1, rew:2000 },
+  { id:'trades_10',   icon:'🔥', tr:'10 İşlem Ustası', en:'10 Deals Pro', check:s=>s.stats.trades>=10, rew:12000 },
+  { id:'first_prop',  icon:'🏠', tr:'İlk Tapu', en:'First Property', check:s=>Object.values(s.props||{}).some(v=>v>0), rew:5000 },
+  { id:'nw_100k',     icon:'💰', tr:'İlk 100K Servet', en:'100K Net Worth', check:(s,nw)=>nw>=100000, rew:8000 },
+  { id:'nw_1m',       icon:'🏆', tr:'İlk Milyon!', en:'First Million!', check:(s,nw)=>nw>=1000000, rew:35000 },
+  { id:'credit_750',  icon:'💳', tr:'Kusursuz Sicil (750+)', en:'Top Credit (750+)', check:s=>(s.creditScore||650)>=750, rew:10000 }
+];
+const MODS = [
+  { id:'paint',  icon:'🎨', tr:'Özel Boya', en:'Custom Paint', boost:1.12, pct:0.06 },
+  { id:'wheels', icon:'🛞', tr:'Spor Jant', en:'Sport Rims',   boost:1.14, pct:0.07 },
+  { id:'tune',   icon:'⚡', tr:'Motor Tune', en:'Engine Tune', boost:1.18, pct:0.09 }
+];
+const LIFE_EVENTS = [
+  {
+    icon:'🧾', tr:'Vergi Denetimi Geldi!', en:'Tax Audit!',
+    trDesc:'Müfettiş defterleri kontrol etmek istiyor.', enDesc:'An inspector wants to review your books.',
+    a:{ tr:'Düzenli Öde (-₺6K, +25 Sicil)', en:'Pay Properly (-$6K, +25 Credit)', run:s=>{ s.cash=Math.max(0,s.cash-6000); s.creditScore=Math.min(900,(s.creditScore||650)+25); return '+25 Sicil'; } },
+    b:{ tr:'İtiraz Et (Riskli!)', en:'Appeal (Risky!)', run:s=>{ if(Math.random()<0.55){ s.cash+=4500; return '+₺4.5K'; } else { s.cash=Math.max(0,s.cash-12000); s.creditScore=Math.max(300,(s.creditScore||650)-40); return '-₺12K, -40 Sicil'; } } }
+  },
+  {
+    icon:'🏠', tr:'Kiracı 2 Aydır Ödemiyor', en:'Tenant Missed Rent',
+    trDesc:'Sorunu nasıl çözelim?', enDesc:'How do you handle it?',
+    a:{ tr:'Anlaşmaya Git (-₺3K, +15 Sicil)', en:'Settle (-$3K, +15 Credit)', run:s=>{ s.cash=Math.max(0,s.cash-3000); s.creditScore=Math.min(900,(s.creditScore||650)+15); return '+15 Sicil'; } },
+    b:{ tr:'Avukat Tut (-₺5K / Geri Al)', en:'Hire Lawyer (-$5K / Recover)', run:s=>{ if(Math.random()<0.65){ s.cash+=11000; return '+₺11K'; } else { s.cash=Math.max(0,s.cash-5000); return '-₺5K'; } } }
+  },
+  {
+    icon:'📦', tr:'Toptancı Fırsatı!', en:'Wholesale Offer!',
+    trDesc:'Acil paraya sıkışan toptancı parti mal veriyor.', enDesc:'A supplier is dumping bulk stock cheap.',
+    a:{ tr:'Al (₺10K → Riskli Kâr)', en:'Buy ($10K → Risky Flip)', run:s=>{ if(s.cash<10000) return 'Yetersiz nakit'; s.cash-=10000; if(Math.random()<0.62){ s.cash+=19500; return '+₺9.5K kâr!'; } else { s.cash+=5500; return '-₺4.5K zarar'; } } },
+    b:{ tr:'Pas Geç (Güvenli)', en:'Pass (Safe)', run:s=>{ addXp(10); return '+10 XP'; } }
+  },
+  {
+    icon:'🤝', tr:'Melek Yatırımcı', en:'Angel Investor',
+    trDesc:'İtibarını beğendi, destek teklif ediyor.', enDesc:'Likes your reputation and offers funding.',
+    a:{ tr:'Hibe Al (+₺8K, +20 XP)', en:'Take Grant (+$8K, +20 XP)', run:s=>{ s.cash+=8000; addXp(20); return '+₺8K'; } },
+    b:{ tr:'Sicil Referansı (+35 Sicil)', en:'Take Reference (+35 Credit)', run:s=>{ s.creditScore=Math.min(900,(s.creditScore||650)+35); return '+35 Sicil'; } }
+  }
+];
+const STAFF = [
+  { id:'intern', icon:'🧑‍💼', tr:'Çırak (Pazar Asistanı)', en:'Junior Assistant', trSub:'Mesai +%35, Onarım -%20', enSub:'Shift +35%, Repair -20%', cost:18000, wage:450 },
+  { id:'agent',  icon:'👔',   tr:'Emlak Danışmanı',        en:'Estate Agent',     trSub:'Tüm kiralar +%25',       enSub:'All rent +25%',         cost:65000, wage:1600 },
+  { id:'mech',   icon:'👨‍🔧', tr:'Usta Tamirci',           en:'Master Mechanic',  trSub:'Onarım sonrası +%12 değer', enSub:'Repaired value +12%', cost:48000, wage:1100 }
+];
+
+const CITIES = [
+  { id:'gaziantep', icon:'🕌', tr:'Gaziantep', en:'Gaziantep', unlockCost:0, reqLv:1, rentM:1.0, taxM:0.95, landM:1.0, x:58, y:88, trDesc:'Başlangıç şehri • Dengeli piyasa', enDesc:'Starter city • Balanced market' },
+  { id:'izmir',     icon:'🌊', tr:'İzmir',     en:'Izmir',     unlockCost:120000,  reqLv:2, rentM:1.25, taxM:1.05, landM:1.30, x:112, y:56, trDesc:'Ege sahili • Orta rekabet', enDesc:'Aegean coast • Mid competition' },
+  { id:'istanbul',  icon:'🌉', tr:'İstanbul',  en:'Istanbul',  unlockCost:420000,  reqLv:3, rentM:1.60, taxM:1.25, landM:1.70, x:168, y:38, trDesc:'Ticaret kalbi • Yüksek vergi', enDesc:'Trade hub • High tax' },
+  { id:'dubai',     icon:'🏙️', tr:'Dubai',     en:'Dubai',     unlockCost:1500000, reqLv:5, rentM:2.20, taxM:0.80, landM:2.45, x:224, y:78, trDesc:'Vergi avantajı • Ağır arsa', enDesc:'Low tax • Costly land' },
+  { id:'londra',    icon:'🎡', tr:'Londra',    en:'London',    unlockCost:4200000, reqLv:7, rentM:2.90, taxM:1.40, landM:3.30, x:282, y:30, trDesc:'Global zirve • Zorlu ekonomi', enDesc:'Global peak • Tough economy' }
+];
+const BUILD_CATS = [
+  { id:'all',     ic:'🧭', tr:'Tümü',    en:'All' },
+  { id:'konut',   ic:'🏠', tr:'Konut',   en:'Housing' },
+  { id:'ticaret', ic:'🏪', tr:'Ticaret', en:'Retail' },
+  { id:'sanayi',  ic:'🏭', tr:'Sanayi',  en:'Industry' },
+  { id:'kamu',    ic:'🏛️', tr:'Kamu',    en:'Civic' },
+  { id:'luks',    ic:'🎡', tr:'Lüks',    en:'Luxury' }
+];
+const BUILD_TYPES = [
+  { id:'studyo',   cat:'konut',   icon:'🛖', tr:'Stüdyo Daire',       en:'Studio Flat',       cost:10000,  dur:35,  reqLv:1, rent:85,    sellM:1.18, xp:18,  pop:18 },
+  { id:'ev',       cat:'konut',   icon:'🏠', tr:'Konut (Ev)',         en:'Family House',      cost:28000,  dur:60,  reqLv:1, rent:220,   sellM:1.20, xp:30,  pop:45 },
+  { id:'apartman', cat:'konut',   icon:'🏘️', tr:'Apartman Sitesi',    en:'Apartment Block',   cost:62000,  dur:95,  reqLv:2, rent:480,   sellM:1.21, xp:48,  pop:140 },
+  { id:'rezidans', cat:'konut',   icon:'🌆', tr:'Lüks Rezidans',      en:'Luxury Residence',  cost:185000, dur:150, reqLv:4, rent:1450,  sellM:1.23, xp:95,  pop:320 },
+
+  { id:'market',   cat:'ticaret', icon:'🛒', tr:'Mahalle Marketi',    en:'Corner Market',     cost:18000,  dur:45,  reqLv:1, rent:140,   sellM:1.17, xp:22,  pop:10 },
+  { id:'kafe',     cat:'ticaret', icon:'☕', tr:'Kahve & Kafe',       en:'Artisan Cafe',      cost:38000,  dur:70,  reqLv:1, rent:295,   sellM:1.19, xp:36,  pop:20 },
+  { id:'dukkan',   cat:'ticaret', icon:'🏪', tr:'Cadde Dükkanı',      en:'Street Shop',       cost:75000,  dur:110, reqLv:2, rent:580,   sellM:1.22, xp:58,  pop:25 },
+  { id:'avm',      cat:'ticaret', icon:'🏬', tr:'AVM Kompleksi',      en:'Shopping Mall',     cost:540000, dur:240, reqLv:6, rent:4500,  sellM:1.26, xp:210, pop:180 },
+
+  { id:'atolye',   cat:'sanayi',  icon:'🔧', tr:'Üretim Atölyesi',    en:'Workshop',          cost:54000,  dur:85,  reqLv:2, rent:420,   sellM:1.19, xp:42,  pop:15 },
+  { id:'depo',     cat:'sanayi',  icon:'📦', tr:'Lojistik Deposu',    en:'Logistics Depot',   cost:115000, dur:125, reqLv:3, rent:900,   sellM:1.21, xp:70,  pop:20 },
+  { id:'fabrika',  cat:'sanayi',  icon:'🏭', tr:'Fabrika Tesisi',     en:'Factory Plant',     cost:320000, dur:200, reqLv:5, rent:2650,  sellM:1.24, xp:150, pop:65 },
+
+  { id:'benzin',   cat:'kamu',    icon:'⛽', tr:'Akaryakıt İstasyonu',en:'Fuel Station',      cost:92000,  dur:105, reqLv:2, rent:710,   sellM:1.20, xp:60,  pop:12 },
+  { id:'plaza',    cat:'kamu',    icon:'🏢', tr:'İş Merkezi / Plaza', en:'Business Plaza',    cost:220000, dur:175, reqLv:4, rent:1750,  sellM:1.24, xp:115, pop:120 },
+  { id:'hastane',  cat:'kamu',    icon:'🏥', tr:'Özel Hastane',       en:'Private Hospital',  cost:260000, dur:185, reqLv:4, rent:2100,  sellM:1.25, xp:130, pop:260 },
+
+  { id:'otel',     cat:'luks',    icon:'🏨', tr:'Butik Otel',         en:'Boutique Hotel',    cost:145000, dur:140, reqLv:3, rent:1150,  sellM:1.22, xp:82,  pop:80 },
+  { id:'gokdelen', cat:'luks',    icon:'🏙️', tr:'Finans Gökdeleni',   en:'Skyscraper Tower',  cost:980000, dur:300, reqLv:7, rent:8500,  sellM:1.30, xp:340, pop:500 }
+];
+const TEAM_ROLES = [
+  { id:'worker',     icon:'🏗️', tr:'İnşaat İşçisi',   en:'Builder Crew',       trB:'İnşaat süresi', enB:'Build time',    cost:22000, wage:420, vals:[10,20,30,40,52], sign:'-' },
+  { id:'accountant', icon:'📊', tr:'Muhasebeci',      en:'Accountant',         trB:'Vergi & aidat', enB:'Tax & upkeep',  cost:30000, wage:520, vals:[8,16,24,33,42],  sign:'-' },
+  { id:'agent',      icon:'👔', tr:'Emlak Müdürü',    en:'Property Manager',   trB:'Tüm kiralar',   enB:'All rents',     cost:42000, wage:650, vals:[8,16,26,38,52],  sign:'+' },
+  { id:'mech',       icon:'👨‍🔧', tr:'Oto Ustası',      en:'Master Mechanic',    trB:'Tamir & kâr',   enB:'Repair & flip', cost:36000, wage:560, vals:[5,10,16,22,30],  sign:'+' }
+];
+const COMP_TITLES_TR = ['Atölye','Küçük Girişim','Müteahhit','Bölgesel Güç','Holding','Mega Holding','İnşaat Devi','Küresel Marka','Efsane İmparator','Ticaret Kralı'];
+const COMP_TITLES_EN = ['Workshop','Small Venture','Contractor','Regional Power','Holding','Mega Holding','Build Giant','Global Brand','Legend Empire','Trade King'];
+
+
+const CITY_EVENTS = [
+  { id:'gzt_ind', city:'gaziantep', cat:'sanayi', costM:0.80, rentM:1.15, tr:'Gaziantep Sanayi Teşviki! Sanayi -%20 maliyet', en:'Gaziantep Industry Grant! Cost -20%' },
+  { id:'izm_tou', city:'izmir',     cat:'luks',   costM:1.00, rentM:1.30, tr:'İzmir Turizm Patlaması! Lüks kira +%30', en:'Izmir Tourism Boom! Luxury rent +30%' },
+  { id:'ist_ret', city:'istanbul',  cat:'ticaret',costM:0.90, rentM:1.25, tr:'İstanbul Alışveriş Festivali! Ticaret +%25', en:'Istanbul Retail Fest! Rent +25%' },
+  { id:'dub_fin', city:'dubai',     cat:'kamu',   costM:0.88, rentM:1.25, tr:'Dubai Finans Rallisi! Kamu/Plaza +%25', en:'Dubai Finance Rally! Civic +25%' },
+  { id:'lon_hou', city:'londra',    cat:'konut',  costM:1.00, rentM:1.22, tr:'Londra Konut Talebi! Ev kirası +%22', en:'London Housing Surge! Rent +22%' }
+];
+
+const EVENTS = [
+  { id:'chip', cat:'tech', mult:1.32, tr:'Çip Krizi! Teknoloji +%32', en:'Chip Shortage! Tech +32%' },
+  { id:'carboom', cat:'auto', mult:1.28, tr:'İkinci El Araç Patlaması +%28', en:'Used Car Boom +28%' },
+  { id:'watchtrend', cat:'watch', mult:1.25, tr:'Saat Koleksiyonu Trendi +%25', en:'Watch Collector Surge +25%' },
+  { id:'auction', cat:'antique', mult:1.35, tr:'Antika Müzayede Haftası +%35', en:'Antique Auction Week +35%' },
+  { id:'techdump', cat:'tech', mult:0.80, tr:'Depo Tasfiyesi! Teknoloji -%20', en:'Stock Clearance! Tech -20%' },
+  { id:'autodip', cat:'auto', mult:0.84, tr:'Kış İndirimi! Araçlar -%16', en:'Winter Dip! Used Cars -16%' },
+  { id:'goldrun', cat:'gold', mult:1.14, tr:'Altın Rallisi +%14', en:'Gold Rally +14%' }
+];
+const I18N = {
+  tr: {
+    cur: '₺', cash:'Nakit', net:'Servet', pass:'Gelir/dk',
+    navHome:'Ana', navMarket:'Pazar', navInv:'Depo', navEstate:'Şehir', navBank:'Banka',
+    level:'Seviye', rep:'İtibar', energy:'Enerji',
+    workBtn:'Mesai Yap', workSub:'İlk sermaye için hızlı iş', coffeeBtn:'Kahve (+40)',
+    rentReady:'Kira Hazır!', collect:'Topla',
+    appsTitle:'Çarşı Uygulamaları',
+    appMarket:'Pazar', appInv:'Depo', appEstate:'Şehir', appBank:'Banka',
+    appWork:'Mesai', appGold:'Altın', appRank:'Sıralama', appStats:'Özet',
+    marketTitle:'Fırsat Pazarı', marketSub:'Yeni ilanlar', refreshBtn:'Yenile',
+    all:'Tümü', tech:'Teknoloji', auto:'Araç', watch:'Saat', antique:'Antika',
+    dealHot:'FIRSAT', dealRare:'NADİR', bargain:'Pazarlık', buyNow:'Al',
+    bargainTitle:'Satıcıyla Pazarlık', patience:'Satıcı Sabrı',
+    sellerSays:'"Son fiyatım bu, mantıklı teklif ver!"',
+    offer:'Teklif', walkAway:'Satıcı kızdı ve ilanı kapattı!',
+    accepted:'Pazarlık kabul edildi!', counter:'"Biraz daha çık, anlaşalım."',
+    cancel:'Vazgeç',
+    invTitle:'Depom & Tezgâhım', invEmpty:'Depon boş', invEmptySub:'Pazardan ucuza mal kap, kârla sat!',
+    sellNow:'Hemen Sat', listIt:'Tezgâha Koy', listed:'İlanda', cancelList:'Kaldır',
+    boughtFor:'Alış', nowVal:'Piyasa', askPrice:'İlan Fiyatı', putList:'İlana Çıkar',
+    estateTitle:'Emlak & Pasif Gelir', estateSub:'Sen yokken bile kira yazar',
+    buyProp:'Satın Al', upgrade:'Geliştir', owned:'Sahip', maxLv:'MAKS', rent:'Kira',
+    bankTitle:'Banka & Altın', deposit:'Vadesiz → Mevduat', withdraw:'Mevduattan Çek',
+    savings:'Mevduat', savingsSub:'Her 60 sn %0.15 faiz işler',
+    loan:'Ticari Kredi', loanDebt:'Kredi Borcu', borrow:'Kredi Al', repay:'Öde',
+    goldTitle:'Canlı Altın Piyasası', goldOwn:'Elindeki Altın', buyGold:'Al', sellGold:'Sat',
+    gram:'gr',
+    rankTitle:'Çarşı Sıralaması', rankNote:'Bu liste şu an yerel/demo sıralamasıdır. v2 sürümünde Firebase ile gerçek oyuncular bağlanacak.',
+    you:'Sen', statsTitle:'Esnaf Özeti', totalProfit:'Toplam Al-Sat Kârı', trades:'İşlem Sayısı',
+    bestDeal:'En İyi Vurgun', reset:'Oyunu Sıfırla', close:'Kapat', repair:'Onar', cond:'Durum', repairedMsg:'Araç onarıldı! Değer fırladı', dailyBtn:'Günlük Ödül', dailyMsg:'Günlük ödül alındı', profileTitle:'Esnaf Profili', handleLbl:'Kullanıcı Adı (@)', regionLbl:'Bölge / Ülke', saveProf:'Kaydet', profSaved:'Profil kaydedildi', eventLbl:'Canlı Piyasa Olayı', fbReady:'v3 Firebase bulut senkronizasyonu için hazır.', fxTitle:'Canlı Döviz Kurları', fxLive:'Canlı', fxSim:'Çevrimdışı / Yedek', fxSync:'Kurları Güncelle', fxUpdated:'Güncellendi', fxOwn:'Eldeki', buy100:'Al 100', sellAll:'Sat', fxSource:'Kaynak: Frankfurter (merkez bankası referans kurları).', fxOk:'Canlı döviz kurları güncellendi', fxErr:'Canlı kur alınamadı, yedek kurlar kullanılıyor', onlineTab:'🌐 Oyuncular', postOnline:'🌐 Online', authTitle:'KasaGo Bulut Hesabı', loginTab:'Giriş Yap', signupTab:'Kayıt Ol', emailLbl:'E-posta', passLbl:'Şifre', signOut:'Çıkış Yap', loggedAs:'Bağlı hesap', onlineOk:'Canlı Firebase bağlantısı aktif!', onlineFail:'Bağlantı hatası', handleTaken:'Bu kullanıcı adı alınmış!', authNeed:'Önce giriş yapmalısın', listedOnline:'İlanın canlı çarşıya eklendi!', soldOnline:'Online ilanından ödeme geldi', onlineEmpty:'Henüz oyuncu ilanı yok. Depodan bir ürünü 🌐 Online ile satışa koy!', syncCloud:'Bulut Senkron', liveRank:'Canlı Firebase sıralaması', diffLbl:'Zorluk', taxLbl:'Vergi', upkeepIn:'Vergi', upkeepPaid:'Vergi & Aidat kesildi', latePen:'Gecikme cezası', seized:'ÖDEME KRİZİ! 1 mülküne haciz konuldu!', coffeeUsed:'Hak Doldu (0/1)', coffeeLimit:'Günlük kahve hakkın doldu! (Yakında: +1)', coffeeDone:'Günlük kahve kullanıldı (0/1)', loanIntMsg:'Kredi faizi eklendi', inspect:'Ekspertiz', inspectOk:'Temiz! Gizli kusur yok', inspectBad:'Gizli kusur bulundu!', hiddenRisk:'Gizli risk', taxCut:'vergi', staffTitle:'Ekip & Çalışanlar', hire:'İşe Al', hired:'İşe Alındı', wage:'Maaş/45s', questsTitle:'Günlük Görevler', qTrade:'2 al-sat işlemi yap', qRepair:'1 hasarlı ürün onar', qProp:'1 mülk al veya geliştir', claim:'Ödülü Al', claimed:'Alındı', creditLbl:'Kredi Notu', creditLow:'Kredi notun düşük! Borç kilitli.', minUnit:'dk', appAuction:'Mezat', appCompany:'Şirket', appAch:'Rozet', modBtn:'Modifiye', modTitle:'Oto Sanayi & Modifiye', modded:'Modifiye uygulandı!', aucTitle:'Canlı Müzayede', aucBid:'Teklif Ver', aucWin:'Müzayedeyi kazandın!', aucLose:'Rakip aldı!', aucHigh:'En yüksek teklif', aucTime:'Kalan', aucStart:'Yeni Mezat', compTitle:'Şirketim & Holding', compNeed:'Şirket kurmak için ₺250.000 servet gerekli.', compNameLbl:'Şirket Adı', compSecLbl:'Sektör', compCreate:'Şirketi Kur (₺50.000)', compUp:'Sermaye Ekle', compDiv:'Temettü/dk', achTitle:'Başarımlar', cryptoTitle:'Canlı Kripto (BTC / ETH)', cryptoLive:'CoinGecko Canlı', cryptoBuy:'Al', cryptoSell:'Sat', eventCardBtn:'Olay Kartı',
+    noMoney:'Yetersiz nakit!', noEnergy:'Enerji bitti! Kahve iç veya bekle.',
+    boughtMsg:'Satın alındı', soldMsg:'Satıldı', rentMsg:'Kira toplandı',
+    shiftMsg:'Mesai tamamlandı', offlineMsg:'Sen yokken kira birikti',
+    soldListMsg:'Tezgâhtaki malın satıldı!', interestMsg:'Mevduat faizi yattı',
+    resetConfirm:'Tüm ilerlemeni sıfırlamak istiyor musun?', yesReset:'Evet, Sıfırla',
+    ticker:[
+      'Piyasada ikinci el araç talebi artıyor!',
+      'Kuyumcular altın için yüksek makas açtı.',
+      'Teknoloji ürünlerinde fırsat ilanları yenilendi.',
+      'Kira getirileri yüksek seyrediyor — emlağa yatırım zamanı!'
+    ],
+    cats:{ tech:'Teknoloji', auto:'Araç', watch:'Saat', antique:'Antika' }
+  },
+  en: {
+    cur: '$', cash:'Cash', net:'Net Worth', pass:'Income/m',
+    navHome:'Home', navMarket:'Market', navInv:'Storage', navEstate:'City', navBank:'Bank',
+    level:'Level', rep:'Rep', energy:'Energy',
+    workBtn:'Work Shift', workSub:'Quick cash to start flipping', coffeeBtn:'Coffee (+40)',
+    rentReady:'Rent Ready!', collect:'Collect',
+    appsTitle:'City Apps',
+    appMarket:'Market', appInv:'Storage', appEstate:'Estate', appBank:'Bank',
+    appWork:'Shift', appGold:'Gold', appRank:'Rank', appStats:'Stats',
+    marketTitle:'Deal Market', marketSub:'Fresh deals in', refreshBtn:'Refresh',
+    all:'All', tech:'Tech', auto:'Auto', watch:'Watch', antique:'Antique',
+    dealHot:'DEAL', dealRare:'RARE', bargain:'Haggle', buyNow:'Buy',
+    bargainTitle:'Negotiate Deal', patience:'Seller Patience',
+    sellerSays:'"Make a fair offer and it\'s yours."',
+    offer:'Offer', walkAway:'Seller got annoyed and left!',
+    accepted:'Deal accepted!', counter:'"Go a bit higher and we have a deal."',
+    cancel:'Cancel',
+    invTitle:'My Storage & Stalls', invEmpty:'Storage is empty', invEmptySub:'Buy cheap deals from the market and flip for profit!',
+    sellNow:'Quick Sell', listIt:'List Stall', listed:'Listed', cancelList:'Unlist',
+    boughtFor:'Cost', nowVal:'Market', askPrice:'Asking Price', putList:'Publish Listing',
+    estateTitle:'Real Estate Empire', estateSub:'Earns passive rent even offline',
+    buyProp:'Buy', upgrade:'Upgrade', owned:'Owned', maxLv:'MAX', rent:'Rent',
+    bankTitle:'Bank & Gold', deposit:'Deposit All', withdraw:'Withdraw All',
+    savings:'Savings', savingsSub:'Earns 0.15% interest every 60s',
+    loan:'Business Loan', loanDebt:'Debt', borrow:'Borrow', repay:'Repay',
+    goldTitle:'Live Gold Market', goldOwn:'Gold Held', buyGold:'Buy', sellGold:'Sell',
+    gram:'g',
+    rankTitle:'Merchant Leaderboard', rankNote:'Local demo leaderboard for now. Real players sync via Firebase in v2.',
+    you:'You', statsTitle:'Merchant Summary', totalProfit:'Total Flip Profit', trades:'Deals Closed',
+    bestDeal:'Best Flip', reset:'Reset Progress', close:'Close', repair:'Repair', cond:'Cond', repairedMsg:'Repaired! Value surged', dailyBtn:'Daily Bonus', dailyMsg:'Daily bonus claimed', profileTitle:'Merchant Profile', handleLbl:'Handle (@)', regionLbl:'Region / Country', saveProf:'Save', profSaved:'Profile saved', eventLbl:'Live Market Event', fbReady:'Ready for v3 Firebase cloud sync.', fxTitle:'Live FX Rates', fxLive:'Live', fxSim:'Offline / Fallback', fxSync:'Sync Rates', fxUpdated:'Updated', fxOwn:'Held', buy100:'Buy 100', sellAll:'Sell', fxSource:'Source: Frankfurter (central bank reference rates).', fxOk:'Live FX rates updated', fxErr:'Could not reach live rates, using fallback', onlineTab:'🌐 Players', postOnline:'🌐 Online', authTitle:'KasaGo Cloud Account', loginTab:'Log In', signupTab:'Sign Up', emailLbl:'Email', passLbl:'Password', signOut:'Sign Out', loggedAs:'Signed in as', onlineOk:'Live Firebase connected!', onlineFail:'Connection error', handleTaken:'Handle already taken!', authNeed:'Please sign in first', listedOnline:'Listing is live on the global market!', soldOnline:'Online sale payout received', onlineEmpty:'No player listings yet. Post an item from Storage via 🌐 Online!', syncCloud:'Cloud Sync', liveRank:'Live Firebase leaderboard', diffLbl:'Difficulty', taxLbl:'Tax', upkeepIn:'Tax', upkeepPaid:'Tax & upkeep paid', latePen:'Late penalty', seized:'DEFAULT! 1 property seized!', coffeeUsed:'Used (0/1)', coffeeLimit:'Daily coffee limit reached!', coffeeDone:'Daily coffee used (0/1)', loanIntMsg:'Loan interest charged', inspect:'Inspect', inspectOk:'Clean! No hidden defects', inspectBad:'Hidden defect found!', hiddenRisk:'Risk', taxCut:'tax', staffTitle:'Team & Staff', hire:'Hire', hired:'Hired', wage:'Wage/45s', questsTitle:'Daily Quests', qTrade:'Close 2 flip deals', qRepair:'Repair 1 damaged item', qProp:'Buy or upgrade 1 property', claim:'Claim', claimed:'Claimed', creditLbl:'Credit Score', creditLow:'Low credit score! Loan locked.', minUnit:'m', appAuction:'Auction', appCompany:'Company', appAch:'Badges', modBtn:'Tune', modTitle:'Auto Mod Shop', modded:'Upgrade installed!', aucTitle:'Live Auction', aucBid:'Place Bid', aucWin:'You won the auction!', aucLose:'Rival won!', aucHigh:'High Bid', aucTime:'Left', aucStart:'New Auction', compTitle:'My Company & Holding', compNeed:'Reach $250,000 net worth to found a company.', compNameLbl:'Company Name', compSecLbl:'Sector', compCreate:'Found Company ($50,000)', compUp:'Invest Capital', compDiv:'Dividend/m', achTitle:'Achievements', cryptoTitle:'Live Crypto (BTC / ETH)', cryptoLive:'CoinGecko Live', cryptoBuy:'Buy', cryptoSell:'Sell', eventCardBtn:'Event Card',
+    noMoney:'Not enough cash!', noEnergy:'Out of energy! Grab a coffee or wait.',
+    boughtMsg:'Purchased', soldMsg:'Sold', rentMsg:'Rent collected',
+    shiftMsg:'Shift completed', offlineMsg:'Offline rent earned',
+    soldListMsg:'Your listed item sold!', interestMsg:'Savings interest paid',
+    resetConfirm:'Reset all your progress and start fresh?', yesReset:'Yes, Reset',
+    ticker:[
+      'Used car demand is climbing across the city!',
+      'Gold traders see fresh volatility today.',
+      'New underpriced tech deals just hit the market.',
+      'Rental yields are booming — expand your properties!'
+    ],
+    cats:{ tech:'Tech', auto:'Auto', watch:'Watch', antique:'Antique' }
+  }
+};
+
+const CATALOG = [
+  { id:'phone', cat:'tech', icon:'📱', tr:'İkinci El Akıllı Telefon', en:'Used Smartphone', base:12000 },
+  { id:'laptop', cat:'tech', icon:'💻', tr:'Oyun Bilgisayarı', en:'Gaming Laptop', base:28000 },
+  { id:'drone', cat:'tech', icon:'🛸', tr:'4K Kamera Drone', en:'4K Camera Drone', base:19000 },
+  { id:'console', cat:'tech', icon:'🎮', tr:'Yeni Nesil Konsol', en:'Next-Gen Console', base:15500 },
+  { id:'scooter', cat:'auto', icon:'🛵', tr:'Şehir Scooterı', en:'City Scooter', base:42000 },
+  { id:'hatch', cat:'auto', icon:'🚗', tr:'Kompakt Hatchback', en:'Compact Hatchback', base:195000 },
+  { id:'sedan', cat:'auto', icon:'🚙', tr:'Temiz Aile Sedanı', en:'Clean Family Sedan', base:340000 },
+  { id:'coupe', cat:'auto', icon:'🏎️', tr:'Spor Coupe', en:'Sport Coupe', base:680000 },
+  { id:'chrono', cat:'watch', icon:'⌚', tr:'Çelik Kronograf Saat', en:'Steel Chronograph', base:32000 },
+  { id:'diver', cat:'watch', icon:'🕰️', tr:'Otomatik Dalgıç Saati', en:'Auto Diver Watch', base:64000 },
+  { id:'luxwatch', cat:'watch', icon:'💎', tr:'Altın Kasa Lüks Saat', en:'Gold Luxury Watch', base:145000 },
+  { id:'lamp', cat:'antique', icon:'🏺', tr:'Osmanlı Antika Vazo', en:'Vintage Ceramic Vase', base:24000 },
+  { id:'camera', cat:'antique', icon:'📷', tr:'Klasik Film Kamera', en:'Classic Film Camera', base:17500 },
+  { id:'painting', cat:'antique', icon:'🖼️', tr:'İmzalı Yağlıboya Tablo', en:'Signed Oil Painting', base:88000 }
+];
+
+const PROPERTIES = [
+  { id:'kiosk', icon:'🏪', tr:'Köşe Büfesi', en:'Corner Kiosk', price:45000, rent:75 },
+  { id:'studio', icon:'🏠', tr:'Stüdyo Daire', en:'Studio Flat', price:140000, rent:245 },
+  { id:'wash', icon:'🚿', tr:'Oto Yıkama', en:'Car Wash', price:360000, rent:655 },
+  { id:'cafe', icon:'☕', tr:'Butik Kafe', en:'Boutique Cafe', price:820000, rent:1525 },
+  { id:'showroom', icon:'🏢', tr:'Oto Galeri', en:'Auto Showroom', price:1900000, rent:3725 },
+  { id:'villa', icon:'🏡', tr:'Lüks Villa', en:'Luxury Villa', price:4400000, rent:8910 },
+  { id:'mall', icon:'🏬', tr:'Şehir AVM Hissesi', en:'City Mall Share', price:10500000, rent:21820 }
+];
+
+const RIVALS = [
+  { name:'Mert_Gazi', val:14500000 },
+  { name:'TradeQueen', val:8200000 },
+  { name:'KeremOto', val:3900000 },
+  { name:'ApexFlip', val:1650000 },
+  { name:'SelinEmlak', val:640000 },
+  { name:'Yusuf_34', val:240000 },
+  { name:'NightDealer', val:92000 }
+];
+
+const defaultState = () => ({
+  lang:'tr', muted:false,
+  cash:12000, bank:0, loan:0,
+  energy:100, xp:0, lv:1,
+  gold:0, goldPrice:2450, goldHist:[2390,2410,2385,2420,2445,2430,2460,2450],
+  rentPool:0,
+  inv:[],
+  props:{},
+  market:[],
+  catFilter:'all',
+  refreshIn:45,
+  stats:{ profit:0, trades:0, best:0 },
+  profile:{ handle:'', region:'TR' },
+  event:{ id:null, cat:null, mult:1, left:0 },
+  lastDaily:'',
+  fx:{ USD:0, EUR:0, GBP:0 },
+  fxRates:{ USD:35.0, EUR:37.5, GBP:44.8 },
+  fxMeta:{ live:false, date:'', loading:false },
+  diff:'normal',
+  upkeepLeft:45,
+  coffeeDay:'',
+  staff:{},
+  creditScore:650,
+  quests:{ day:'', trade:0, repair:0, prop:0, cTrade:false, cRepair:false, cProp:false },
+  crypto:{ BTC:0, ETH:0 },
+  cryptoPrices:{ BTC:3200000, ETH:115000 },
+  cryptoLive:false,
+  ach:{},
+  company:null,
+  cities:{ gaziantep:true },
+  selCity:'gaziantep',
+  estateTab:'map',
+  buildCat:'all',
+  builds:[],
+  compLv:1,
+  compXp:0,
+  gameDay:1,
+  daySec:120,
+  prestige:0,
+  ledger:{ rent:0, buildSale:0, trade:0, tax:0, wage:0, interest:0, maint:0 },
+  cityEv:{ id:null, left:0 },
+  distressed:null,
+  roster:{ worker:0, accountant:0, agent:0, mech:0 },
+  lastTs:Date.now()
+});
+
+let S = defaultState();
+let tab = 'home';
+let tickCnt = 0;
+let audioCtx = null;
+let fbAuth = null; // { idToken, refreshToken, uid, email, handle, exp }
+let onlineRank = [];
+let onlineListings = [];
+let onlineRankLive = false;
+let onlineLoading = false;
+let auction = null; // { cid, bid, leader, isMe, left, done }
+let eventCountdown = 70;
+
+// --- Audio ---
+function sfx(type){
+  if(S.muted) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    const t = audioCtx.currentTime;
+    if(type==='cash'){
+      o.type='triangle'; o.frequency.setValueAtTime(660,t); o.frequency.exponentialRampToValueAtTime(1180,t+0.09);
+      g.gain.setValueAtTime(0.11,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
+      o.start(t); o.stop(t+0.25);
+    } else if(type==='coin'){
+      o.type='sine'; o.frequency.setValueAtTime(980,t); o.frequency.exponentialRampToValueAtTime(1480,t+0.06);
+      g.gain.setValueAtTime(0.07,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.14);
+      o.start(t); o.stop(t+0.15);
+    } else if(type==='bad'){
+      o.type='sawtooth'; o.frequency.setValueAtTime(210,t); o.frequency.linearRampToValueAtTime(130,t+0.16);
+      g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+      o.start(t); o.stop(t+0.19);
+    } else {
+      o.type='sine'; o.frequency.setValueAtTime(520,t);
+      g.gain.setValueAtTime(0.05,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.08);
+      o.start(t); o.stop(t+0.09);
+    }
+  }catch(e){}
+}
+
+// --- Helpers ---
+const T = k => I18N[S.lang][k] ?? k;
+const getDiff = () => DIFFS[S.diff] || DIFFS.normal;
+const hasCoffeeRight = () => S.coffeeDay !== todayStr();
+const fmt = n => {
+  const c = T('cur');
+  const sign = n < 0 ? '-' : '';
+  const a = Math.abs(Math.round(n));
+  if(a >= 1e9) return sign + c + (a/1e9).toFixed(2) + 'B';
+  if(a >= 1e6) return sign + c + (a/1e6).toFixed(2) + 'M';
+  return sign + c + a.toLocaleString(S.lang==='tr'?'tr-TR':'en-US');
+};
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $ = id => document.getElementById(id);
+
+let toastTimer = null;
+function toast(msg, err=false){
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'on' + (err ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2100);
+}
+
+function saveAuth(){
+  try{
+    if(fbAuth) localStorage.setItem(AUTH_KEY, JSON.stringify(fbAuth));
+    else localStorage.removeItem(AUTH_KEY);
+  }catch(e){}
+}
+function loadAuth(){
+  try{
+    const raw = localStorage.getItem(AUTH_KEY);
+    if(raw) fbAuth = JSON.parse(raw);
+  }catch(e){}
+}
+async function fbRefresh(){
+  if(!fbAuth || !fbAuth.refreshToken) return false;
+  try{
+    const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB.apiKey, {
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(fbAuth.refreshToken)
+    });
+    const d = await r.json();
+    if(!r.ok || !d.id_token) return false;
+    fbAuth.idToken = d.id_token;
+    fbAuth.refreshToken = d.refresh_token || fbAuth.refreshToken;
+    fbAuth.exp = Date.now() + (Number(d.expires_in||3500) - 90) * 1000;
+    saveAuth();
+    return true;
+  }catch(e){ return false; }
+}
+async function dbf(path, opts={}, retried=false){
+  if(fbAuth && fbAuth.exp && Date.now() > fbAuth.exp) await fbRefresh();
+  const sep = path.includes('?') ? '&' : '?';
+  const authQ = (fbAuth && fbAuth.idToken) ? (sep + 'auth=' + encodeURIComponent(fbAuth.idToken)) : '';
+  const r = await fetch(FB.databaseURL + path + authQ, opts);
+  if(r.status === 401 && fbAuth && !retried){
+    const ok = await fbRefresh();
+    if(ok) return dbf(path, opts, true);
+  }
+  return r;
+}
+async function syncMyRank(){
+  if(!fbAuth || !fbAuth.uid) return;
+  const payload = {
+    handle: fbAuth.handle || S.profile.handle || 'trader',
+    region: S.profile.region || 'TR',
+    netWorth: netWorth(),
+    lv: S.lv,
+    trades: S.stats.trades,
+    ts: Date.now()
+  };
+  try{
+    await dbf('/leaderboard/' + fbAuth.uid + '.json', {
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+  }catch(e){}
+}
+async function fetchLeaderboard(){
+  try{
+    const r = await dbf('/leaderboard.json');
+    if(!r.ok) return;
+    const data = await r.json();
+    if(data && typeof data === 'object'){
+      onlineRank = Object.entries(data).map(([uid, v]) => ({
+        uid, name:'@'+(v.handle||'trader'), region:v.region||'', val:Number(v.netWorth)||0, me: !!(fbAuth && fbAuth.uid===uid)
+      })).sort((a,b) => b.val - a.val).slice(0, 25);
+      onlineRankLive = onlineRank.length > 0;
+    }
+  }catch(e){}
+}
+async function fetchOnlineListings(){
+  onlineLoading = true;
+  if(tab==='market' && S.catFilter==='online') render();
+  try{
+    const r = await dbf('/listings.json');
+    if(r.ok){
+      const data = await r.json();
+      onlineListings = data && typeof data==='object'
+        ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter(x => x && x.cid && x.ask > 0).sort((a,b) => (b.ts||0)-(a.ts||0))
+        : [];
+    }
+  }catch(e){}
+  onlineLoading = false;
+  if(tab==='market' && S.catFilter==='online') render();
+}
+async function collectOnlinePayouts(){
+  if(!fbAuth || !fbAuth.uid) return;
+  try{
+    const r = await dbf('/payouts/' + fbAuth.uid + '.json');
+    if(!r.ok) return;
+    const data = await r.json();
+    if(!data || typeof data !== 'object') return;
+    let total = 0;
+    for(const [id, v] of Object.entries(data)){
+      if(v && v.amount > 0){
+        total += Number(v.amount);
+        await dbf('/payouts/' + fbAuth.uid + '/' + id + '.json', { method:'DELETE' });
+      }
+    }
+    if(total > 0){
+      S.cash += total;
+      S.stats.trades++;
+      sfx('cash');
+      toast('🌐 ' + T('soldOnline') + ': +' + fmt(total));
+      save(); render();
+    }
+  }catch(e){}
+}
+async function postItemOnline(uid){
+  if(!fbAuth || !fbAuth.uid){ toast(T('authNeed'), true); openAuthModal('signup'); return; }
+  const idx = S.inv.findIndex(x => x.uid === uid);
+  if(idx < 0) return;
+  const it = S.inv[idx];
+  const c = CATALOG.find(x => x.id === it.cid);
+  const mv = itemMarketVal(it);
+  const defAsk = Math.round(mv * 1.1);
+  openModal(`
+    <h3>🌐 ${esc(S.lang==='tr'?c.tr:c.en)}</h3>
+    <div class="item-sub">${T('boughtFor')}: ${fmt(it.cost)} • ${T('nowVal')}: ${fmt(mv)}</div>
+    <div style="margin:12px 0">
+      <label class="item-sub" style="display:block;margin-bottom:5px">${T('askPrice')} (${T('cur')})</label>
+      <input type="number" id="onAskInp" value="${defAsk}" min="100">
+    </div>
+    <div class="gap6">
+      <button class="btn btn-em w100" id="doOnPost">${T('postOnline')}</button>
+      <button class="btn btn-ghost w100" id="clOnPost">${T('cancel')}</button>
+    </div>
+  `);
+  $('clOnPost').onclick = closeModal;
+  $('doOnPost').onclick = async () => {
+    const ask = Math.max(100, Math.round(Number($('onAskInp').value)||defAsk));
+    try{
+      const payload = {
+        cid: it.cid, ask, cond: it.cond !== undefined ? it.cond : 100, rare: !!it.rare,
+        sellerUid: fbAuth.uid, sellerHandle: fbAuth.handle || S.profile.handle || 'trader',
+        region: S.profile.region || 'TR', ts: Date.now()
+      };
+      const r = await dbf('/listings.json', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      S.inv.splice(idx, 1);
+      addXp(25);
+      sfx('cash');
+      toast(T('listedOnline'));
+      closeModal(); save(); await fetchOnlineListings(); render();
+    }catch(e){ toast(T('onlineFail'), true); }
+  };
+}
+async function buyOnlineListing(id){
+  if(!fbAuth || !fbAuth.uid){ toast(T('authNeed'), true); openAuthModal('login'); return; }
+  const l = onlineListings.find(x => x.id === id);
+  if(!l) return;
+  if(l.sellerUid === fbAuth.uid){
+    try{
+      await dbf('/listings/' + id + '.json', { method:'DELETE' });
+      S.inv.unshift({ uid:'i_'+Math.random().toString(36).slice(2,9), cid:l.cid, cost:l.ask, mktMult:l.rare?1.24:1.03, cond:l.cond||100, rare:!!l.rare, listed:false, ask:0 });
+      save(); await fetchOnlineListings(); render();
+    }catch(e){}
+    return;
+  }
+  if(S.cash < l.ask){ toast(T('noMoney'), true); sfx('bad'); return; }
+  try{
+    const del = await dbf('/listings/' + id + '.json', { method:'DELETE' });
+    if(!del.ok) throw new Error('Delete failed');
+    S.cash -= l.ask;
+    S.inv.unshift({ uid:'i_'+Math.random().toString(36).slice(2,9), cid:l.cid, cost:l.ask, mktMult:l.rare?1.24:1.03, cond:l.cond||100, rare:!!l.rare, listed:false, ask:0 });
+    await dbf('/payouts/' + l.sellerUid + '.json', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ amount:l.ask, buyer:fbAuth.handle||'trader', cid:l.cid, ts:Date.now() })
+    });
+    addXp(30); sfx('cash'); toast('🌐 ' + T('boughtMsg') + '!');
+    save(); await syncMyRank(); await fetchOnlineListings(); render();
+  }catch(e){ toast(T('onlineFail'), true); }
+}
+function openAuthModal(mode='login'){
+  const logged = !!(fbAuth && fbAuth.uid);
+  if(logged){
+    openModal(`
+      <h3>☁️ ${T('authTitle')}</h3>
+      <div class="card">
+        <div class="row"><span>${T('loggedAs')}</span><b class="val em">@${esc(fbAuth.handle||'trader')}</b></div>
+        <div class="item-sub" style="margin-top:4px">${esc(fbAuth.email||'')}</div>
+      </div>
+      <div class="gap6">
+        <button class="btn btn-cy w100" id="auSync">↻ ${T('syncCloud')}</button>
+        <button class="btn btn-rose w100" id="auOut">${T('signOut')}</button>
+        <button class="btn btn-ghost w100" id="auCl">${T('close')}</button>
+      </div>
+    `);
+    $('auCl').onclick = closeModal;
+    $('auSync').onclick = async () => { await syncMyRank(); await collectOnlinePayouts(); await fetchLeaderboard(); toast(T('onlineOk')); closeModal(); render(); };
+    $('auOut').onclick = () => { fbAuth = null; saveAuth(); closeModal(); render(); };
+    return;
+  }
+  const isUp = mode === 'signup';
+  openModal(`
+    <h3>☁️ ${T('authTitle')}</h3>
+    <div class="chips" style="margin:8px 0">
+      <button class="chip ${!isUp?'on':''}" id="mLog">${T('loginTab')}</button>
+      <button class="chip ${isUp?'on':''}" id="mSup">${T('signupTab')}</button>
+    </div>
+    ${isUp ? `<div style="margin:8px 0"><label class="item-sub" style="display:block;margin-bottom:4px">${T('handleLbl')}</label><input type="text" id="auHandle" maxlength="16" placeholder="cavus27" value="${esc(S.profile.handle||'')}"></div>` : ''}
+    <div style="margin:8px 0"><label class="item-sub" style="display:block;margin-bottom:4px">${T('emailLbl')}</label><input type="text" id="auEmail" placeholder="name@mail.com"></div>
+    <div style="margin:8px 0"><label class="item-sub" style="display:block;margin-bottom:4px">${T('passLbl')}</label><input type="text" id="auPass" placeholder="••••••" style="-webkit-text-security:disc"></div>
+    <div class="gap6" style="margin-top:12px">
+      <button class="btn btn-em w100" id="auGo">${isUp?T('signupTab'):T('loginTab')}</button>
+      <button class="btn btn-ghost w100" id="auCl">${T('cancel')}</button>
+    </div>
+  `);
+  $('auCl').onclick = closeModal;
+  $('mLog').onclick = () => openAuthModal('login');
+  $('mSup').onclick = () => openAuthModal('signup');
+  $('auGo').onclick = async () => {
+    const email = ($('auEmail').value||'').trim();
+    const password = ($('auPass').value||'').trim();
+    if(!email || password.length < 6){ toast(T('onlineFail') + ' (6+)', true); return; }
+    try{
+      if(isUp){
+        const handle = ($('auHandle').value||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
+        if(handle.length < 3){ toast('@handle min 3', true); return; }
+        const chk = await fetch(FB.databaseURL + '/handles/' + handle + '.json');
+        const exists = await chk.json();
+        if(exists){ toast(T('handleTaken'), true); return; }
+        const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB.apiKey, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email, password, returnSecureToken:true })
+        });
+        const d = await r.json();
+        if(!r.ok || !d.idToken) throw new Error((d.error&&d.error.message)||'Signup failed');
+        fbAuth = { idToken:d.idToken, refreshToken:d.refreshToken, uid:d.localId, email, handle, exp:Date.now()+(Number(d.expiresIn||3500)-90)*1000 };
+        saveAuth();
+        S.profile.handle = handle;
+        await dbf('/handles/' + handle + '.json', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(fbAuth.uid) });
+        await dbf('/users/' + fbAuth.uid + '.json', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ handle, email, region:S.profile.region||'TR' }) });
+      } else {
+        const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FB.apiKey, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email, password, returnSecureToken:true })
+        });
+        const d = await r.json();
+        if(!r.ok || !d.idToken) throw new Error((d.error&&d.error.message)||'Login failed');
+        fbAuth = { idToken:d.idToken, refreshToken:d.refreshToken, uid:d.localId, email, handle:S.profile.handle||'trader', exp:Date.now()+(Number(d.expiresIn||3500)-90)*1000 };
+        saveAuth();
+        const ur = await dbf('/users/' + fbAuth.uid + '.json');
+        const ud = await ur.json();
+        if(ud && ud.handle){ fbAuth.handle = ud.handle; S.profile.handle = ud.handle; saveAuth(); }
+      }
+      await syncMyRank(); await collectOnlinePayouts(); await fetchLeaderboard();
+      sfx('cash'); toast('🟢 ' + T('onlineOk'));
+      closeModal(); save(); render();
+    }catch(e){ toast(T('onlineFail') + ': ' + (e.message||''), true); }
+  };
+}
+
+function save(){
+  S.lastTs = Date.now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      S = { ...defaultState(), ...parsed, stats: { ...defaultState().stats, ...(parsed.stats||{}) }, profile: { ...defaultState().profile, ...(parsed.profile||{}) }, event: { ...defaultState().event, ...(parsed.event||{}) }, fx: { ...defaultState().fx, ...(parsed.fx||{}) }, fxRates: { ...defaultState().fxRates, ...(parsed.fxRates||{}) }, fxMeta: { live:false, date:'', loading:false }, staff: { ...(parsed.staff||{}) }, quests: { ...defaultState().quests, ...(parsed.quests||{}) }, crypto: { ...defaultState().crypto, ...(parsed.crypto||{}) }, cryptoPrices: { ...defaultState().cryptoPrices, ...(parsed.cryptoPrices||{}) }, ach: { ...(parsed.ach||{}) }, cities: { gaziantep:true, ...(parsed.cities||{}) }, builds: Array.isArray(parsed.builds)?parsed.builds:[], roster: { worker:0, accountant:0, agent:0, mech:0, ...(parsed.roster||{}) } };
+      if(!parsed.roster){ if(S.staff && S.staff.agent) S.roster.agent = Math.max(S.roster.agent||0, 1); if(S.staff && S.staff.mech) S.roster.mech = Math.max(S.roster.mech||0, 1); }
+      if(!S.selCity || !S.cities[S.selCity]) S.selCity = 'gaziantep';
+      if(!S.estateTab) S.estateTab = 'map';
+      if(!S.compLv) S.compLv = 1;
+      if(!S.gameDay) S.gameDay = 1;
+      if(!S.daySec) S.daySec = 120;
+      if(!S.ledger) S.ledger = { rent:0, buildSale:0, trade:0, tax:0, wage:0, interest:0, maint:0 };
+      if(!S.cityEv) S.cityEv = { id:null, left:0 };
+      if(!S.prestige) S.prestige = 0;
+      // Calculate offline passive income capped at 4 hours
+      const elapsed = Math.min(14400, Math.max(0, Math.floor((Date.now() - (S.lastTs||Date.now()))/1000)));
+      const p = passivePerSec();
+      if(elapsed >= 15 && p > 0){
+        const earned = Math.floor(elapsed * p * 0.30);
+        S.rentPool += earned;
+        setTimeout(() => toast(T('offlineMsg') + ': +' + fmt(earned)), 350);
+      }
+    }
+  }catch(e){}
+}
+
+function cityObj(id){ return CITIES.find(c => c.id === id) || CITIES[0]; }
+function buildObj(id){ return BUILD_TYPES.find(b => b.id === id) || BUILD_TYPES[0]; }
+function roleStar(id){ return Math.max(0, Math.min(5, (S.roster && S.roster[id]) || 0)); }
+function buildSpeedMult(){ const st = roleStar('worker'); return st > 0 ? (1 - TEAM_ROLES[0].vals[st-1]/100) : 1; }
+function taxDiscountMult(){ const st = roleStar('accountant'); return st > 0 ? (1 - TEAM_ROLES[1].vals[st-1]/100) : 1; }
+function teamRentMult(){ const st = roleStar('agent'); return st > 0 ? (1 + TEAM_ROLES[2].vals[st-1]/100) : (S.staff && S.staff.agent ? 1.25 : 1); }
+function mechBonusMult(){ const st = roleStar('mech'); return st > 0 ? (1 + TEAM_ROLES[3].vals[st-1]/100) : (S.staff && S.staff.mech ? 1.12 : 1); }
+function prestigeXpMult(){ return 1 + (S.prestige||0) * 0.20; }
+function prestigeRentMult(){ return 1 + (S.prestige||0) * 0.10; }
+function compRentMult(){ return (1 + ((S.compLv||1) - 1) * 0.04) * prestigeRentMult(); }
+function compXpNeed(lv){ return Math.round(90 * Math.pow(1.55, Math.max(0, lv-1))); }
+function compTitle(){ const arr = S.lang==='tr'?COMP_TITLES_TR:COMP_TITLES_EN; return arr[Math.min(arr.length-1, (S.compLv||1)-1)]; }
+function addCompXp(n){
+  S.compXp = (S.compXp||0) + Math.round(n * prestigeXpMult());
+  S.compLv = S.compLv || 1;
+  while(S.compLv < 10 && S.compXp >= compXpNeed(S.compLv)){
+    S.compXp -= compXpNeed(S.compLv);
+    S.compLv++;
+    sfx('cash');
+    toast((S.lang==='tr'?'🎉 Şirket Seviye Atladı! Lv.':'🎉 Company Leveled Up! Lv.') + S.compLv + ' · ' + compTitle());
+  }
+}
+function rosterCost(roleId, targetStar){
+  const r = TEAM_ROLES.find(x => x.id === roleId);
+  return Math.round(r.cost * Math.pow(1.75, Math.max(0, targetStar - 1)));
+}
+function rosterWage(roleId, star){
+  if(!star || star <= 0) return 0;
+  const r = TEAM_ROLES.find(x => x.id === roleId);
+  return Math.round(r.wage * (1 + (star - 1) * 0.55));
+}
+function starsHtml(n){
+  let h = '<span class="stars">';
+  for(let i=1;i<=5;i++) h += i<=n ? '★' : '<span class="off">★</span>';
+  return h + '</span>';
+}
+function passivePerMin(){
+  let sum = 0;
+  for(const p of PROPERTIES){
+    const lv = S.props[p.id] || 0;
+    if(lv > 0) sum += p.rent * (1 + (lv-1)*0.65);
+  }
+  const cev = S.cityEv && S.cityEv.id ? CITY_EVENTS.find(e => e.id === S.cityEv.id) : null;
+  for(const b of (S.builds || [])){
+    if(b.state !== 'rented') continue;
+    let r = b.rent;
+    if((b.cond !== undefined ? b.cond : 100) < 70) r *= 0.70;
+    if(cev && cev.city === b.city && cev.cat === buildObj(b.type).cat) r *= cev.rentM;
+    sum += r;
+  }
+  sum *= teamRentMult() * compRentMult();
+  if(S.company && S.company.lv > 0) sum += S.company.lv * 450;
+  return Math.round(sum);
+}
+function passivePerSec(){
+  return passivePerMin() / 60;
+}
+function resetQuestsIfNewDay(){
+  const td = todayStr();
+  if(!S.quests || S.quests.day !== td){
+    S.quests = { day:td, trade:0, repair:0, prop:0, cTrade:false, cRepair:false, cProp:false };
+  }
+}
+function staffWageTotal(){
+  let w = 0;
+  if(S.staff && S.staff.intern) w += 450;
+  for(const r of TEAM_ROLES){ w += rosterWage(r.id, roleStar(r.id)); }
+  return w;
+}
+function propValueTotal(){
+  let v = 0;
+  for(const p of PROPERTIES){
+    const lv = S.props[p.id] || 0;
+    if(lv > 0) v += Math.round(p.price * (1 + (lv-1)*0.7));
+  }
+  for(const b of (S.builds || [])){
+    if(b.state === 'rented' || b.state === 'done') v += b.cost;
+  }
+  return v;
+}
+
+function catEventMult(cat){
+  return (S.event && S.event.cat === cat) ? S.event.mult : 1;
+}
+
+function itemMarketVal(it){
+  const base = CATALOG.find(c => c.id === it.cid);
+  const b = base ? base.base : it.cost;
+  const drift = it.mktMult || 1;
+  const cond = (it.cond !== undefined) ? it.cond : 100;
+  const condFactor = 0.52 + (cond / 100) * 0.48; // 52% -> 100%
+  const evM = base ? catEventMult(base.cat) : 1;
+  return Math.round(b * drift * condFactor * evM);
+}
+
+function triggerEvent(){
+  const ev = EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  S.event = { id:ev.id, cat:ev.cat, mult:ev.mult, left:35 };
+  if(ev.cat === 'gold'){
+    S.goldPrice = Math.max(1500, Math.round(S.goldPrice * ev.mult));
+    S.goldHist.push(S.goldPrice);
+    if(S.goldHist.length > 16) S.goldHist.shift();
+  }
+  toast((ev.mult >= 1 ? '📈 ' : '📉 ') + (S.lang==='tr'?ev.tr:ev.en));
+}
+
+function eventText(){
+  if(!S.event || !S.event.id) return '';
+  const ev = EVENTS.find(x => x.id === S.event.id);
+  return ev ? (S.lang==='tr'?ev.tr:ev.en) : '';
+}
+
+function netWorth(){
+  let v = S.cash + S.bank - S.loan + S.rentPool + S.gold * S.goldPrice + (S.fx.USD||0)*(S.fxRates.USD||0) + (S.fx.EUR||0)*(S.fxRates.EUR||0) + (S.fx.GBP||0)*(S.fxRates.GBP||0) + (S.crypto.BTC||0)*(S.cryptoPrices.BTC||0) + (S.crypto.ETH||0)*(S.cryptoPrices.ETH||0);
+  for(const it of S.inv) v += itemMarketVal(it);
+  for(const p of PROPERTIES){
+    const lv = S.props[p.id] || 0;
+    if(lv > 0) v += Math.round(p.price * (1 + (lv-1)*0.7));
+  }
+  return Math.max(0, Math.round(v));
+}
+
+function getLeague(nw){
+  let lg = LEAGUES[0];
+  for(const l of LEAGUES){ if(nw >= l.min) lg = l; }
+  return lg;
+}
+function checkAchievements(){
+  const nw = netWorth();
+  if(!S.ach) S.ach = {};
+  for(const a of ACH_LIST){
+    if(!S.ach[a.id] && a.check(S, nw)){
+      S.ach[a.id] = true;
+      S.cash += a.rew;
+      addXp(40);
+      sfx('cash');
+      toast(a.icon + ' ' + (S.lang==='tr'?a.tr:a.en) + ' +' + fmt(a.rew));
+    }
+  }
+}
+async function fetchLiveCrypto(){
+  try{
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=try');
+    if(!r.ok) return;
+    const d = await r.json();
+    if(d && d.bitcoin && d.bitcoin.try > 0) S.cryptoPrices.BTC = Math.round(d.bitcoin.try);
+    if(d && d.ethereum && d.ethereum.try > 0) S.cryptoPrices.ETH = Math.round(d.ethereum.try);
+    S.cryptoLive = true;
+    save();
+    if(tab==='bank') render();
+  }catch(e){}
+}
+function addXp(n){
+  S.xp += n;
+  const need = S.lv * 100;
+  if(S.xp >= need){
+    S.xp -= need; S.lv++;
+    toast('🎉 ' + T('level') + ' ' + S.lv + '!');
+    sfx('cash');
+  }
+}
+
+async function fetchLiveRates(manual=false){
+  if(S.fxMeta && S.fxMeta.loading) return;
+  S.fxMeta.loading = true;
+  if(tab==='bank') render();
+  try{
+    const res = await fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY,EUR,GBP,XAU');
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const map = {};
+    let dt = '';
+    if(Array.isArray(data)){
+      for(const row of data){
+        if(row && row.quote && typeof row.rate === 'number'){
+          map[row.quote] = row.rate;
+          if(!dt && row.date) dt = row.date;
+        }
+      }
+    }
+    if(map.TRY > 0){
+      S.fxRates.USD = Number(map.TRY.toFixed(4));
+      if(map.EUR > 0) S.fxRates.EUR = Number((map.TRY / map.EUR).toFixed(4));
+      if(map.GBP > 0) S.fxRates.GBP = Number((map.TRY / map.GBP).toFixed(4));
+      if(map.XAU > 0){
+        const ozUsd = 1 / map.XAU;
+        const gramTry = Math.round((ozUsd / 31.1035) * map.TRY);
+        if(gramTry > 500 && gramTry < 50000){
+          S.goldPrice = gramTry;
+          S.goldHist.push(gramTry);
+          if(S.goldHist.length > 16) S.goldHist.shift();
+        }
+      }
+      S.fxMeta.live = true;
+      S.fxMeta.date = dt || todayStr();
+      save();
+      if(manual) toast('🟢 ' + T('fxOk'));
+    } else {
+      throw new Error('Missing TRY rate');
+    }
+  }catch(e){
+    S.fxMeta.live = false;
+    if(manual) toast(T('fxErr'), true);
+  } finally {
+    S.fxMeta.loading = false;
+    render();
+  }
+}
+
+function genMarket(){
+  const list = [];
+  const pool = [...CATALOG].sort(() => Math.random()-0.5).slice(0, 8);
+  const nw = netWorth();
+  // Keep deals affordable around player progression while mixing aspirational items
+  for(const c of pool){
+    const isAuto = c.cat === 'auto';
+    const damaged = isAuto && Math.random() < 0.6;
+    const condPct = damaged ? Math.round(46 + Math.random()*36) : 100;
+    const condFactor = 0.52 + (condPct / 100) * 0.48;
+    const evM = catEventMult(c.cat);
+    const dealRoll = 0.70 + Math.random()*0.40;
+    const isHot = dealRoll < 0.85 || damaged;
+    const isRare = Math.random() < 0.16;
+    const price = Math.round(c.base * condFactor * evM * dealRoll * (isRare ? 1.10 : 1));
+    const minAccept = Math.round(price * (0.76 + Math.random()*0.13));
+    const valueEst = Math.round(c.base * evM * (isRare ? 1.24 : 1.04));
+    const hiddenDefect = isHot && !damaged && Math.random() < (S.diff==='hard' ? 0.38 : (S.diff==='normal' ? 0.24 : 0.10));
+    list.push({
+      uid: 'm_' + Math.random().toString(36).slice(2,9),
+      cid: c.id, price, valueEst, minAccept, cond: condPct,
+      hiddenDefect, inspected:false,
+      hot: isHot, rare: isRare, trend: (evM > 1 ? 1 : (evM < 1 ? -1 : (Math.random()>0.45?1:-1))),
+      patience: 3, closed:false
+    });
+  }
+  // Ensure at least 2 starter-friendly deals if early game
+  if(nw < 90000){
+    const low = CATALOG[0];
+    list[0] = {
+      uid:'m_st_'+Date.now(), cid:low.id,
+      price: Math.round(low.base*0.76), valueEst: Math.round(low.base*1.06),
+      minAccept: Math.round(low.base*0.64), hot:true, rare:false, trend:1, patience:3, closed:false
+    };
+  }
+  S.market = list;
+  S.refreshIn = 45;
+}
+
+// --- Modals ---
+
+window.KasaGoAds = {
+  busy: false,
+  isNative(){
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob);
+  },
+  async showRewarded(label, onReward){
+    if(this.busy) return;
+    this.busy = true;
+    const cfg = (window.KASAGO_CONFIG && window.KASAGO_CONFIG.admob) || {};
+    const adId = cfg.testMode ? (cfg.testRewardedId || cfg.rewardedId) : cfg.rewardedId;
+    if(this.isNative()){
+      try{
+        const AdMob = window.Capacitor.Plugins.AdMob;
+        await AdMob.initialize({ initializeForTesting: !!cfg.testMode });
+        await AdMob.prepareRewardVideoAd({ adId, isTesting: !!cfg.testMode });
+        const reward = await AdMob.showRewardVideoAd();
+        this.busy = false;
+        if(reward && onReward) onReward();
+        return;
+      }catch(e){
+        this.busy = false;
+        toast((S.lang==='tr'?'Reklam şu an hazır değil, biraz sonra dene':'Ad not ready yet, try again soon'), true);
+        return;
+      }
+    }
+    // Safe browser/preview simulation so players can test rewards without clicking real ads
+    let left = 5;
+    openModal(`
+      <h3>🎬 ${S.lang==='tr'?'Ödüllü Reklam (Test Modu)':'Rewarded Ad (Test Mode)'}</h3>
+      <p class="item-sub" style="margin:6px 0 10px;color:#cbd5e1">${esc(label || '')}</p>
+      <div class="card" style="padding:14px;text-align:center;margin-bottom:10px">
+        <div class="item-sub">${S.lang==='tr'?'APK / Capacitor içinde gerçek AdMob açılır':'Real AdMob plays inside Capacitor APK'}</div>
+        <h2 id="adCnt" style="margin-top:6px;color:#fbbf24">${left}s</h2>
+      </div>
+      <button class="btn btn-em w100" id="adClaim" disabled>${S.lang==='tr'?'Bekleniyor...':'Please wait...'}</button>
+    `);
+    const tmr = setInterval(() => {
+      left--;
+      const el = $('adCnt'), bt = $('adClaim');
+      if(!el || !bt){ clearInterval(tmr); this.busy = false; return; }
+      if(left > 0){ el.textContent = left + 's'; }
+      else {
+        clearInterval(tmr);
+        el.textContent = '✓';
+        el.style.color = '#10b981';
+        bt.disabled = false;
+        bt.textContent = S.lang==='tr'?'Ödülü Al':'Claim Reward';
+        bt.onclick = () => {
+          this.busy = false;
+          closeModal();
+          if(onReward) onReward();
+        };
+      }
+    }, 1000);
+  }
+};
+
+function openModal(html){
+  $('modal').innerHTML = html;
+  $('modalBg').classList.add('on');
+}
+function closeModal(){ $('modalBg').classList.remove('on'); }
+$('modalBg').addEventListener('click', e => { if(e.target === $('modalBg')) closeModal(); });
+
+// --- Actions ---
+function doShift(){
+  if(S.energy < 20){ toast(T('noEnergy'), true); sfx('bad'); return; }
+  S.energy -= 20;
+  const multSt = (S.staff && S.staff.intern) ? 1.35 : 1; const pay = Math.round(1400 * multSt * (1 + (S.lv-1)*0.22) * (0.9 + Math.random()*0.25));
+  S.cash += pay;
+  addXp(18);
+  sfx('coin');
+  toast(T('shiftMsg') + ': +' + fmt(pay));
+  save(); render();
+}
+
+function buyCoffee(){
+  if(!hasCoffeeRight()){
+    toast('☕ ' + T('coffeeLimit'), true);
+    sfx('bad');
+    return;
+  }
+  const cost = 1500;
+  if(S.cash < cost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= cost;
+  S.energy = Math.min(100, S.energy + 40);
+  S.coffeeDay = todayStr();
+  sfx('coin');
+  toast('☕ ' + T('coffeeDone'));
+  save(); render();
+}
+
+function collectRent(){
+  if(S.rentPool < 1) return;
+  const amt = Math.round(S.rentPool);
+  S.cash += amt; S.rentPool = 0;
+  ledAdd('rent', amt);
+  addXp(10);
+  sfx('cash');
+  toast(T('rentMsg') + ': +' + fmt(amt));
+  save(); render();
+}
+
+function buyDeal(uid, paidPrice=null){
+  const d = S.market.find(x => x.uid === uid && !x.closed);
+  if(!d) return;
+  const p = paidPrice !== null ? paidPrice : d.price;
+  if(S.cash < p){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= p;
+  d.closed = true;
+  const c = CATALOG.find(x => x.id === d.cid);
+  let finalCond = d.cond !== undefined ? d.cond : 100;
+  if(d.hiddenDefect && finalCond >= 100){
+    finalCond = Math.round(48 + Math.random()*24);
+    toast('⚠️ ' + T('inspectBad') + ' (%' + finalCond + ')', true);
+  }
+  S.inv.unshift({
+    uid:'i_' + Math.random().toString(36).slice(2,9),
+    cid:d.cid, cost:p, mktMult: d.rare ? 1.24 : 1.03,
+    cond: finalCond,
+    rare:d.rare, listed:false, ask:0
+  });
+  addXp(22);
+  sfx('cash');
+  toast(T('boughtMsg') + ': ' + (S.lang==='tr'?c.tr:c.en));
+  closeModal(); save(); render();
+}
+
+function inspectDeal(uid){
+  const d = S.market.find(x => x.uid === uid && !x.closed);
+  if(!d || d.inspected) return;
+  const fee = Math.max(400, Math.round(d.price * 0.03));
+  if(S.cash < fee){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= fee;
+  d.inspected = true;
+  if(d.hiddenDefect){
+    d.cond = Math.round(48 + Math.random()*24);
+    d.hiddenDefect = false;
+    sfx('bad');
+    toast('🔍 ' + T('inspectBad') + ' (%' + d.cond + ')', true);
+  } else {
+    sfx('coin');
+    toast('🔍 ' + T('inspectOk'));
+  }
+  save(); openBargain(uid); render();
+}
+
+function openBargain(uid){
+  const d = S.market.find(x => x.uid === uid && !x.closed);
+  if(!d) return;
+  const c = CATALOG.find(x => x.id === d.cid);
+  const name = S.lang==='tr'?c.tr:c.en;
+  const o75 = Math.round(d.price*0.76);
+  const o85 = Math.round(d.price*0.85);
+  const o92 = Math.round(d.price*0.92);
+  const hearts = '❤️'.repeat(Math.max(0,d.patience)) + '🖤'.repeat(Math.max(0,3-d.patience));
+  openModal(`
+    <h3>${c.icon} ${esc(name)}</h3>
+    <div class="item-sub">${T('bargainTitle')} • ${T('patience')}: ${hearts}</div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><span>${T('buyNow')}</span><b class="price">${fmt(d.price)}</b></div>
+      <div class="row" style="margin-top:4px"><span class="item-sub">${T('nowVal')}</span><b style="color:#34d399">~${fmt(d.valueEst)}</b></div>
+      <div class="item-sub" style="margin-top:8px;color:#e2e8f0" id="bgMsg">${T('sellerSays')}</div>
+    </div>
+    <div class="offer-grid">
+      <button class="btn btn-ghost btn-sm" data-of="${o75}">${fmt(o75)}<br><small>-24%</small></button>
+      <button class="btn btn-cy btn-sm" data-of="${o85}">${fmt(o85)}<br><small>-15%</small></button>
+      <button class="btn btn-em btn-sm" data-of="${o92}">${fmt(o92)}<br><small>-8%</small></button>
+    </div>
+    <div class="gap6">
+      ${!d.inspected ? `<button class="btn btn-amb w100" id="bgInsp">🔍 ${T('inspect')} (${fmt(Math.max(400, Math.round(d.price*0.03)))})</button>` : ''}
+      <button class="btn btn-ghost w100" id="bgClose">${T('cancel')}</button>
+    </div>
+  `);
+  $('bgClose').onclick = closeModal;
+  const bi = $('bgInsp'); if(bi) bi.onclick = () => inspectDeal(d.uid);
+  $('modal').querySelectorAll('[data-of]').forEach(btn => {
+    btn.onclick = () => {
+      const offer = Number(btn.dataset.of);
+      if(offer >= d.minAccept){
+        toast(T('accepted') + ' ' + fmt(offer));
+        buyDeal(d.uid, offer);
+      } else {
+        d.patience--;
+        sfx('bad');
+        if(d.patience <= 0){
+          d.closed = true;
+          toast(T('walkAway'), true);
+          closeModal(); save(); render();
+        } else {
+          toast(T('counter'), true);
+          openBargain(d.uid);
+        }
+      }
+    };
+  });
+}
+
+function quickSell(uid){
+  const idx = S.inv.findIndex(x => x.uid === uid);
+  if(idx < 0) return;
+  const it = S.inv[idx];
+  const taxRate = getDiff().tax;
+  const gross = Math.round(itemMarketVal(it) * 0.96);
+  const tax = Math.round(gross * taxRate);
+  const val = gross - tax;
+  const profit = val - it.cost;
+  S.cash += val;
+  S.stats.profit += profit;
+  S.stats.trades++;
+  resetQuestsIfNewDay(); S.quests.trade++;
+  if(profit > S.stats.best) S.stats.best = profit;
+  S.inv.splice(idx, 1);
+  addXp(profit > 0 ? 25 : 8);
+  sfx('cash');
+  toast(`${T('soldMsg')}: ${fmt(val)} (-%${Math.round(taxRate*100)} ${T('taxCut')})`);
+  save(); render();
+}
+
+function openListModal(uid){
+  const it = S.inv.find(x => x.uid === uid);
+  if(!it) return;
+  const c = CATALOG.find(x => x.id === it.cid);
+  const mv = itemMarketVal(it);
+  const defAsk = Math.round(mv * 1.15);
+  openModal(`
+    <h3>${c.icon} ${esc(S.lang==='tr'?c.tr:c.en)}</h3>
+    <div class="item-sub">${T('boughtFor')}: ${fmt(it.cost)} • ${T('nowVal')}: ${fmt(mv)}</div>
+    <div style="margin:12px 0">
+      <label class="item-sub" style="display:block;margin-bottom:5px">${T('askPrice')} (${T('cur')})</label>
+      <input type="number" id="askInp" value="${defAsk}" min="${Math.round(mv*0.5)}">
+    </div>
+    <div class="gap6">
+      <button class="btn btn-em w100" id="doList">${T('putList')}</button>
+      <button class="btn btn-ghost w100" id="clList">${T('cancel')}</button>
+    </div>
+  `);
+  $('clList').onclick = closeModal;
+  $('doList').onclick = () => {
+    const a = Math.max(100, Math.round(Number($('askInp').value)||defAsk));
+    it.listed = true; it.ask = a;
+    sfx('coin'); closeModal(); save(); render();
+  };
+}
+
+function repairItem(uid){
+  const it = S.inv.find(x => x.uid === uid);
+  if(!it || (it.cond ?? 100) >= 100) return;
+  const c = CATALOG.find(x => x.id === it.cid);
+  const missing = 100 - it.cond;
+  const feeBase = (c ? c.base : it.cost) * (missing / 100) * 0.24;
+  const fee = Math.round(feeBase * ((S.staff && S.staff.intern) ? 0.80 : 1));
+  if(S.cash < fee){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= fee;
+  it.cost += fee;
+  it.cond = 100;
+  if(S.staff && S.staff.mech) it.mktMult = (it.mktMult || 1) * 1.12;
+  resetQuestsIfNewDay(); S.quests.repair++;
+  addXp(20);
+  sfx('cash');
+  toast('🔧 ' + T('repairedMsg'));
+  save(); render();
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+
+function claimDaily(){
+  const td = todayStr();
+  if(S.lastDaily === td) return;
+  S.lastDaily = td;
+  const bonus = Math.round(4000 + S.lv * 1200);
+  S.cash += bonus;
+  S.energy = Math.min(100, S.energy + 25);
+  addXp(35);
+  sfx('cash');
+  toast('🎁 ' + T('dailyMsg') + ': +' + fmt(bonus));
+  save(); render();
+}
+
+function openProfileModal(){
+  const reg = S.profile.region || 'TR';
+  openModal(`
+    <h3>👤 ${T('profileTitle')}</h3>
+    <div style="margin:10px 0">
+      <label class="item-sub" style="display:block;margin-bottom:4px">${T('handleLbl')}</label>
+      <input type="text" id="pfHandle" maxlength="16" placeholder="cavus27" value="${esc(S.profile.handle||'')}">
+    </div>
+    <div style="margin:10px 0">
+      <label class="item-sub" style="display:block;margin-bottom:4px">${T('regionLbl')}</label>
+      <select id="pfRegion">
+        <option value="TR" ${reg==='TR'?'selected':''}>🇹🇷 Türkiye</option>
+        <option value="US" ${reg==='US'?'selected':''}>🇺🇸 USA</option>
+        <option value="DE" ${reg==='DE'?'selected':''}>🇩🇪 Germany</option>
+        <option value="GB" ${reg==='GB'?'selected':''}>🇬🇧 UK</option>
+        <option value="GLOBAL" ${reg==='GLOBAL'?'selected':''}>🌍 Global</option>
+      </select>
+    </div>
+    <div class="note" style="margin-bottom:10px">${T('fbReady')}</div>
+    <div class="gap6">
+      <button class="btn btn-em w100" id="pfSave">${T('saveProf')}</button>
+      <button class="btn btn-ghost w100" id="pfClose">${T('cancel')}</button>
+    </div>
+  `);
+  $('pfClose').onclick = closeModal;
+  $('pfSave').onclick = () => {
+    const raw = ($('pfHandle').value || '').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
+    S.profile.handle = raw;
+    S.profile.region = $('pfRegion').value;
+    sfx('coin');
+    toast(T('profSaved'));
+    closeModal(); save(); render();
+  };
+}
+
+
+function unlockCity(cid){
+  const c = cityObj(cid);
+  if(S.cities[cid]) return;
+  if((S.compLv||1) < c.reqLv){ toast((S.lang==='tr'?'Şirket Seviyesi yetersiz! Gerekli: Lv.':'Company Level too low! Need Lv.') + c.reqLv, true); sfx('bad'); return; }
+  if(S.cash < c.unlockCost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= c.unlockCost;
+  S.cities[cid] = true;
+  S.selCity = cid;
+  addCompXp(80);
+  addXp(60);
+  sfx('cash');
+  toast((S.lang==='tr'?'🗺️ Yeni şehir açıldı: ':'🗺️ City unlocked: ') + (S.lang==='tr'?c.tr:c.en));
+  save(); render();
+}
+function startBuild(cityId, typeId){
+  const c = cityObj(cityId);
+  const bt = buildObj(typeId);
+  if(!S.cities[cityId]){ toast(S.lang==='tr'?'Önce bu şehri aç!':'Unlock this city first!', true); sfx('bad'); return; }
+  if((S.compLv||1) < bt.reqLv){ toast((S.lang==='tr'?'Gerekli Şirket Lv.':'Requires Company Lv.') + bt.reqLv, true); sfx('bad'); return; }
+  const cev = S.cityEv && S.cityEv.id ? CITY_EVENTS.find(e => e.id === S.cityEv.id) : null;
+  const evCostM = (cev && cev.city === cityId && cev.cat === bt.cat) ? cev.costM : 1;
+  const cost = Math.round(bt.cost * c.landM * evCostM);
+  if(S.cash < cost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  const activeInCity = (S.builds||[]).filter(b => b.state === 'building').length;
+  if(activeInCity >= 3){ toast(S.lang==='tr'?'Aynı anda en fazla 3 şantiye açık olabilir!':'Max 3 active constructions at once!', true); sfx('bad'); return; }
+  const totalSec = Math.max(12, Math.round(bt.dur * buildSpeedMult()));
+  const rentVal = Math.round(bt.rent * c.rentM);
+  const sellVal = Math.round(cost * bt.sellM * (1 + ((S.compLv||1)-1)*0.03));
+  S.cash -= cost;
+  if(!S.builds) S.builds = [];
+  S.builds.unshift({
+    id:'b_'+Math.random().toString(36).slice(2,9),
+    city:cityId, type:typeId, left:totalSec, total:totalSec,
+    state:'building', cost, rent:rentVal, sellVal, xp:bt.xp
+  });
+  sfx('coin');
+  toast((S.lang==='tr'?'🏗️ İnşaat başladı: ':'🏗️ Construction started: ') + (S.lang==='tr'?bt.tr:bt.en));
+  save(); render();
+}
+function speedUpBuild(bid){
+  const b = (S.builds||[]).find(x => x.id === bid);
+  if(!b || b.state !== 'building') return;
+  const rushCost = Math.max(1500, Math.round(b.cost * 0.14));
+  if(S.cash < rushCost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= rushCost;
+  b.left = 0; b.state = 'done';
+  addCompXp(b.xp || 30);
+  sfx('cash');
+  toast((S.lang==='tr'?'⚡ İnşaat tamamlandı! Sat veya Kiraya Ver':'⚡ Build complete! Sell or Rent'));
+  save(); render();
+}
+function deliverBuild(bid, mode){
+  const idx = (S.builds||[]).findIndex(x => x.id === bid);
+  if(idx < 0) return;
+  const b = S.builds[idx];
+  if(b.state !== 'done') return;
+  if(mode === 'sell'){
+    const net = b.sellVal - Math.round(b.sellVal * getDiff().tax * taxDiscountMult());
+    S.cash += net;
+    ledAdd('buildSale', net);
+    S.stats.profit += (net - b.cost);
+    S.stats.trades++;
+    addCompXp(Math.round((b.xp||30)*0.6));
+    addXp(35);
+    S.builds.splice(idx, 1);
+    sfx('cash');
+    toast((S.lang==='tr'?'💰 Yapı satıldı: +':'💰 Property sold: +') + fmt(net));
+  } else {
+    b.state = 'rented';
+    addCompXp(Math.round((b.xp||30)*0.4));
+    sfx('coin');
+    toast((S.lang==='tr'?'🔑 Kiraya verildi: +':'🔑 Rented out: +') + fmt(b.rent) + '/' + T('minUnit'));
+  }
+  save(); render();
+}
+function sellRentedBuild(bid){
+  const idx = (S.builds||[]).findIndex(x => x.id === bid);
+  if(idx < 0) return;
+  const b = S.builds[idx];
+  if(b.state !== 'rented') return;
+  const gross = Math.round(b.sellVal * 1.08);
+  const net = gross - Math.round(gross * getDiff().tax * taxDiscountMult());
+  S.cash += net;
+  S.stats.profit += (net - b.cost);
+  S.builds.splice(idx, 1);
+  addCompXp(25);
+  sfx('cash');
+  toast((S.lang==='tr'?'💰 Kiracıdan çıkarıp satıldı: +':'💰 Liquidated: +') + fmt(net));
+  save(); render();
+}
+function hireOrUpgradeRoster(roleId){
+  const r = TEAM_ROLES.find(x => x.id === roleId);
+  if(!r) return;
+  if(!S.roster) S.roster = { worker:0, accountant:0, agent:0, mech:0 };
+  const cur = S.roster[roleId] || 0;
+  if(cur >= 5) return;
+  const cost = rosterCost(roleId, cur + 1);
+  if(S.cash < cost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= cost;
+  S.roster[roleId] = cur + 1;
+  if(roleId === 'agent') S.staff.agent = true;
+  if(roleId === 'mech') S.staff.mech = true;
+  addCompXp(30 + cur*15);
+  sfx('cash');
+  toast('✅ ' + (S.lang==='tr'?r.tr:r.en) + ' → ' + (cur+1) + '★');
+  save(); render();
+}
+function fireRoster(roleId){
+  if(!S.roster || !S.roster[roleId]) return;
+  S.roster[roleId] = Math.max(0, S.roster[roleId] - 1);
+  if(S.roster[roleId] === 0){ if(roleId==='agent') S.staff.agent=false; if(roleId==='mech') S.staff.mech=false; }
+  sfx('click');
+  toast(S.lang==='tr'?'Kadro küçültüldü (1★ düşürüldü)':'Staff downgraded (-1★)');
+  save(); render();
+}
+
+
+function ledAdd(k, amt){
+  if(!S.ledger) S.ledger = { rent:0, buildSale:0, trade:0, tax:0, wage:0, interest:0, maint:0 };
+  S.ledger[k] = Math.round((S.ledger[k]||0) + Math.max(0, amt));
+}
+function maintainBuild(bid){
+  const b = (S.builds||[]).find(x => x.id === bid && x.state === 'rented');
+  if(!b) return;
+  const cost = Math.max(800, Math.round(b.cost * 0.06));
+  if(S.cash < cost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= cost;
+  b.cond = 100;
+  ledAdd('maint', cost);
+  sfx('coin');
+  toast((S.lang==='tr'?'🔧 Bakım tamamlandı! Kira normale döndü':'🔧 Maintenance done! Rent restored'));
+  save(); render();
+}
+function spawnDistressed(){
+  const unlocked = Object.keys(S.cities || {}).filter(k => S.cities[k]);
+  if(!unlocked.length) return;
+  const cid = unlocked[Math.floor(Math.random()*unlocked.length)];
+  const c = cityObj(cid);
+  const avail = BUILD_TYPES.filter(b => b.reqLv <= Math.max(2, (S.compLv||1) + 1));
+  const bt = avail[Math.floor(Math.random()*avail.length)];
+  const full = Math.round(bt.cost * c.landM);
+  const price = Math.round(full * 0.65);
+  const dur = Math.max(20, Math.round(bt.dur * buildSpeedMult() * 0.5));
+  S.distressed = { city:cid, type:bt.id, price, full, dur, rent:Math.round(bt.rent*c.rentM), sellVal:Math.round(full*bt.sellM), xp:bt.xp, left:45 };
+}
+function buyDistressed(){
+  const d = S.distressed;
+  if(!d) return;
+  if(S.cash < d.price){ toast(T('noMoney'), true); sfx('bad'); return; }
+  const active = (S.builds||[]).filter(b => b.state === 'building').length;
+  if(active >= 3){ toast(S.lang==='tr'?'Max 3 aktif şantiye!':'Max 3 active builds!', true); sfx('bad'); return; }
+  S.cash -= d.price;
+  if(!S.builds) S.builds = [];
+  S.builds.unshift({ id:'b_'+Math.random().toString(36).slice(2,9), city:d.city, type:d.type, left:d.dur, total:d.dur*2, state:'building', cost:d.price, rent:d.rent, sellVal:d.sellVal, xp:d.xp, cond:100 });
+  S.distressed = null;
+  sfx('cash');
+  toast(S.lang==='tr'?'🏚️ İcra arsası alındı! %50 aşamadan devam ediyor':'🏚️ Distressed build acquired! Resuming at 50%');
+  save(); render();
+}
+function openLedgerModal(){
+  const tr = S.lang==='tr', L = S.ledger || {};
+  const inc = (L.rent||0) + (L.buildSale||0) + (L.trade||0);
+  const out = (L.tax||0) + (L.wage||0) + (L.interest||0) + (L.maint||0);
+  const net = inc - out;
+  const maxB = Math.max(1, inc, out);
+  const row = (lbl, val, isIn) => `<div class="led-row"><span>${lbl}</span><b style="color:${isIn?'#6ee7b7':'#fda4af'}">${isIn?'+':'-'}${fmt(val)}</b></div><div class="led-bar"><div class="${isIn?'led-in':'led-out'}" style="width:${Math.min(100,Math.round((val/maxB)*100))}%"></div></div>`;
+  openModal(`
+    <h3>📊 ${tr?'Bilanço & Gelir-Gider':'Balance Sheet'}</h3>
+    <div style="margin:8px 0">
+      ${row(tr?'🔑 Kira Geliri':'🔑 Rent Income', L.rent||0, true)}
+      ${row(tr?'🏗️ İnşaat Satışı':'🏗️ Build Sales', L.buildSale||0, true)}
+      ${row(tr?'🛒 Al-Sat Kârı':'🛒 Trade Profit', L.trade||0, true)}
+      ${row(tr?'🧾 Vergi & Aidat':'🧾 Taxes & Upkeep', L.tax||0, false)}
+      ${row(tr?'👥 İşçi Maaşları':'👥 Staff Wages', L.wage||0, false)}
+      ${row(tr?'💳 Kredi Faizi':'💳 Loan Interest', L.interest||0, false)}
+      ${row(tr?'🔧 Bina Bakımı':'🔧 Maintenance', L.maint||0, false)}
+    </div>
+    <div class="card" style="padding:10px;text-align:center;margin-bottom:10px">
+      <div class="item-sub">${tr?'Net Bilanço':'Net Balance'}</div>
+      <h2 style="color:${net>=0?'#10b981':'#f43f5e'}">${net>=0?'+':''}${fmt(net)}</h2>
+    </div>
+    <button class="btn btn-ghost w100" id="ledClose">${T('close')}</button>
+  `);
+  $('ledClose').onclick = closeModal;
+}
+function openPrestigeModal(){
+  const tr = S.lang==='tr';
+  const nw = netWorth();
+  const ok = nw >= 1500000 || (S.compLv||1) >= 5;
+  openModal(`
+    <h3>👑 ${tr?'İmparatorluğu Devret (Prestij)':'Transfer Empire (Prestige)'}</h3>
+    <p class="item-sub" style="margin:6px 0 10px;color:#cbd5e1">${tr?'Mevcut şehirlerini, inşaatlarını ve nakitini satıp kalıcı güçlenmeyle sıfırdan daha zorlu bir sezona başla!':'Sell your cities, builds, and cash to start a fresh run with permanent bonuses!'}</p>
+    <div class="card" style="padding:10px;margin-bottom:10px">
+      <div class="row"><span>${tr?'Mevcut Prestij':'Current Prestige'}</span><b>👑 Lv.${S.prestige||0}</b></div>
+      <div class="row" style="margin-top:4px"><span>${tr?'Yeni XP Çarpanı':'New XP Mult'}</span><b class="cy">×${(1+((S.prestige||0)+1)*0.20).toFixed(2)}</b></div>
+      <div class="row" style="margin-top:4px"><span>${tr?'Kalıcı Kira Bonusu':'Permanent Rent'}</span><b class="em">+%${((S.prestige||0)+1)*10}</b></div>
+      <div class="row" style="margin-top:4px"><span>${tr?'Şart':'Requirement'}</span><b style="color:${ok?'#6ee7b7':'#fcd34d'}">₺1.5M / Lv.5</b></div>
+    </div>
+    <div class="gap6">
+      <button class="btn btn-amb w100" id="preGo" ${ok?'':'disabled'}>👑 ${tr?'Devret & Yeniden Başla':'Prestige Reset'}</button>
+      <button class="btn btn-ghost w100" id="preCl">${T('cancel')}</button>
+    </div>
+  `);
+  $('preCl').onclick = closeModal;
+  $('preGo').onclick = () => {
+    if(!ok) return;
+    S.prestige = (S.prestige||0) + 1;
+    S.cash = 15000; S.bank = 0; S.loan = 0; S.rentPool = 0;
+    S.cities = { gaziantep:true }; S.selCity = 'gaziantep';
+    S.builds = []; S.props = {}; S.compLv = 1; S.compXp = 0;
+    S.gameDay = 1; S.daySec = 120;
+    S.roster = { worker:0, accountant:0, agent:0, mech:0 };
+    S.ledger = { rent:0, buildSale:0, trade:0, tax:0, wage:0, interest:0, maint:0 };
+    sfx('cash'); toast('👑 ' + (tr?'Yeni Sezon Başladı! Prestij Lv.':'New Season! Prestige Lv.') + S.prestige);
+    closeModal(); save(); render();
+  };
+}
+
+function hireStaff(id){
+  const st = STAFF.find(x => x.id === id);
+  if(!st || (S.staff && S.staff[id])) return;
+  if(S.cash < st.cost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= st.cost;
+  if(!S.staff) S.staff = {};
+  S.staff[id] = true;
+  addXp(35);
+  sfx('cash');
+  toast('✅ ' + (S.lang==='tr'?st.tr:st.en));
+  save(); render();
+}
+
+function claimQuest(key){
+  resetQuestsIfNewDay();
+  const q = S.quests;
+  if(key==='trade' && q.trade >= 2 && !q.cTrade){ q.cTrade=true; S.cash+=6000; addXp(40); sfx('cash'); toast('🎯 +'+fmt(6000)); }
+  else if(key==='repair' && q.repair >= 1 && !q.cRepair){ q.cRepair=true; S.cash+=5500; addXp(35); sfx('cash'); toast('🎯 +'+fmt(5500)); }
+  else if(key==='prop' && q.prop >= 1 && !q.cProp){ q.cProp=true; S.cash+=9000; addXp(50); sfx('cash'); toast('🎯 +'+fmt(9000)); }
+  save(); render();
+}
+
+function buyOrUpgradeProp(pid){
+  const p = PROPERTIES.find(x => x.id === pid);
+  if(!p) return;
+  const lv = S.props[pid] || 0;
+  if(lv >= 5) return;
+  const cost = lv === 0 ? p.price : Math.round(p.price * 0.72 * lv);
+  if(S.cash < cost){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= cost;
+  S.props[pid] = lv + 1;
+  resetQuestsIfNewDay(); S.quests.prop++;
+  addXp(45);
+  addCompXp(25);
+  sfx('cash');
+  toast((S.lang==='tr'?p.tr:p.en) + ' Lv.' + (lv+1));
+  save(); render();
+}
+
+function openLifeEvent(){
+  if($('modalBg').classList.contains('on')) return;
+  const ev = LIFE_EVENTS[Math.floor(Math.random()*LIFE_EVENTS.length)];
+  openModal(`
+    <h3>${ev.icon} ${esc(S.lang==='tr'?ev.tr:ev.en)}</h3>
+    <p class="item-sub" style="margin:6px 0 12px;color:#e2e8f0">${esc(S.lang==='tr'?ev.trDesc:ev.enDesc)}</p>
+    <div class="gap6" style="flex-direction:column">
+      <button class="btn btn-em w100" id="evA">${esc(S.lang==='tr'?ev.a.tr:ev.a.en)}</button>
+      <button class="btn btn-amb w100" id="evB">${esc(S.lang==='tr'?ev.b.tr:ev.b.en)}</button>
+    </div>
+  `);
+  $('evA').onclick = () => { const msg = ev.a.run(S); sfx('coin'); toast(ev.icon + ' ' + msg); closeModal(); save(); render(); };
+  $('evB').onclick = () => { const msg = ev.b.run(S); sfx('coin'); toast(ev.icon + ' ' + msg); closeModal(); save(); render(); };
+}
+
+function startAuction(){
+  const pool = CATALOG.filter(x => x.cat === 'auto' || x.cat === 'watch' || x.cat === 'antique');
+  const c = pool[Math.floor(Math.random()*pool.length)];
+  auction = { cid:c.id, bid:Math.round(c.base*0.62), leader:'@Mert_Gazi', isMe:false, left:25, done:false };
+  openAuctionModal();
+}
+function openAuctionModal(){
+  if(!auction){ startAuction(); return; }
+  const c = CATALOG.find(x => x.id === auction.cid) || CATALOG[0];
+  const b5 = Math.round(auction.bid * 1.07);
+  const b12 = Math.round(auction.bid * 1.15);
+  openModal(`
+    <h3>🔨 ${T('aucTitle')}</h3>
+    <div class="card" style="margin-top:8px">
+      <div class="row"><span style="font-size:20px">${c.icon} <b>${esc(S.lang==='tr'?c.tr:c.en)}</b></span><b style="color:#fbbf24" id="aucTm">${auction.left}s</b></div>
+      <div class="row" style="margin-top:8px"><span class="item-sub">${T('aucHigh')}</span><b class="val em">${fmt(auction.bid)}</b></div>
+      <div class="item-sub" style="margin-top:3px">Lider: <b style="color:${auction.isMe?'#34d399':'#f87171'}">${esc(auction.leader)}</b></div>
+    </div>
+    <div class="gap6">
+      <button class="btn btn-cy w100" id="aucB1">${T('aucBid')} ${fmt(b5)}</button>
+      <button class="btn btn-em w100" id="aucB2">${T('aucBid')} ${fmt(b12)}</button>
+      <button class="btn btn-ghost w100" id="aucCl">${T('close')}</button>
+    </div>
+  `);
+  $('aucCl').onclick = closeModal;
+  const doBid = amt => {
+    if(!auction || auction.done) return;
+    if(S.cash < amt){ toast(T('noMoney'), true); sfx('bad'); return; }
+    auction.bid = amt; auction.isMe = true; auction.leader = '@' + (fbAuth?.handle || S.profile.handle || 'Sen');
+    sfx('coin');
+    openAuctionModal();
+  };
+  $('aucB1').onclick = () => doBid(b5);
+  $('aucB2').onclick = () => doBid(b12);
+}
+
+function openModModal(uid){
+  const it = S.inv.find(x => x.uid === uid);
+  if(!it) return;
+  const c = CATALOG.find(x => x.id === it.cid);
+  if(!it.mods) it.mods = {};
+  openModal(`
+    <h3>🎨 ${T('modTitle')}</h3>
+    <div class="item-sub" style="margin-bottom:10px">${c.icon} ${esc(S.lang==='tr'?c.tr:c.en)}</div>
+    ${MODS.map(m => {
+      const done = !!it.mods[m.id];
+      const fee = Math.round(c.base * m.pct);
+      return `<div class="item" style="padding:8px 10px">
+        <div class="item-ic" style="width:36px;height:36px;font-size:18px">${m.icon}</div>
+        <div class="item-mid"><div class="item-name">${esc(S.lang==='tr'?m.tr:m.en)}</div><div class="item-sub">+%${Math.round((m.boost-1)*100)} değer</div></div>
+        ${done ? `<span class="tag tag-hot">✓</span>` : `<button class="btn btn-amb btn-sm" data-mod="${m.id}">${fmt(fee)}</button>`}
+      </div>`;
+    }).join('')}
+    <button class="btn btn-ghost w100" id="modCl" style="margin-top:6px">${T('close')}</button>
+  `);
+  $('modCl').onclick = closeModal;
+  $('modal').querySelectorAll('[data-mod]').forEach(btn => {
+    btn.onclick = () => {
+      const m = MODS.find(x => x.id === btn.dataset.mod);
+      if(!m || it.mods[m.id]) return;
+      const fee = Math.round(c.base * m.pct);
+      if(S.cash < fee){ toast(T('noMoney'), true); sfx('bad'); return; }
+      S.cash -= fee; it.cost += fee; it.mods[m.id] = true;
+      it.mktMult = (it.mktMult || 1) * m.boost;
+      addXp(25); sfx('cash'); toast(m.icon + ' ' + T('modded'));
+      save(); openModModal(uid); render();
+    };
+  });
+}
+
+function openCompanyModal(){
+  const nw = netWorth();
+  if(!S.company){
+    const can = nw >= 250000;
+    openModal(`
+      <h3>🏛️ ${T('compTitle')}</h3>
+      <p class="item-sub" style="margin:6px 0 10px">${T('compNeed')}</p>
+      <div style="margin:8px 0"><label class="item-sub">${T('compNameLbl')}</label><input type="text" id="cpName" maxlength="18" placeholder="KasaGo Holding"></div>
+      <div style="margin:8px 0"><label class="item-sub">${T('compSecLbl')}</label><select id="cpSec"><option value="Auto">🚗 Oto</option><option value="Estate">🏢 Emlak</option><option value="Tech">💻 Tech</option></select></div>
+      <div class="gap6" style="margin-top:10px">
+        <button class="btn btn-em w100" id="cpGo" ${(!can||S.cash<50000)?'disabled':''}>${T('compCreate')}</button>
+        <button class="btn btn-ghost w100" id="cpCl">${T('close')}</button>
+      </div>
+    `);
+    $('cpCl').onclick = closeModal;
+    $('cpGo').onclick = () => {
+      if(S.cash < 50000) return;
+      const nm = ($('cpName').value||'').trim() || 'Holding';
+      S.cash -= 50000;
+      S.company = { name:nm, sector:$('cpSec').value, lv:1 };
+      addXp(60); sfx('cash'); toast('🏛️ ' + nm + '!');
+      closeModal(); save(); render();
+    };
+    return;
+  }
+  const upCost = S.company.lv * 85000;
+  openModal(`
+    <h3>🏛️ ${esc(S.company.name)} <span class="tag tag-hot">Lv.${S.company.lv}</span></h3>
+    <div class="card">
+      <div class="row"><span>${T('compDiv')}</span><b class="val cy">+${fmt(S.company.lv*450)}/${T('minUnit')}</b></div>
+    </div>
+    <div class="gap6">
+      <button class="btn btn-amb w100" id="cpUp" ${S.company.lv>=5||S.cash<upCost?'disabled':''}>${T('compUp')} (${fmt(upCost)})</button>
+      <button class="btn btn-ghost w100" id="cpCl">${T('close')}</button>
+    </div>
+  `);
+  $('cpCl').onclick = closeModal;
+  const cu = $('cpUp'); if(cu) cu.onclick = () => {
+    if(S.cash < upCost || S.company.lv >= 5) return;
+    S.cash -= upCost; S.company.lv++;
+    addXp(50); sfx('cash'); save(); openCompanyModal(); render();
+  };
+}
+
+function openAchModal(){
+  checkAchievements();
+  openModal(`
+    <h3>🏅 ${T('achTitle')}</h3>
+    ${ACH_LIST.map(a => {
+      const ok = !!(S.ach && S.ach[a.id]);
+      return `<div class="rank-row ${ok?'me':''}">
+        <div style="font-size:20px">${a.icon}</div>
+        <div style="flex:1"><b>${esc(S.lang==='tr'?a.tr:a.en)}</b><div class="item-sub">+${fmt(a.rew)}</div></div>
+        <span class="tag ${ok?'tag-hot':'tag-dn'}">${ok?'✓':'🔒'}</span>
+      </div>`;
+    }).join('')}
+    <button class="btn btn-ghost w100" id="achCl" style="margin-top:8px">${T('close')}</button>
+  `);
+  $('achCl').onclick = closeModal;
+}
+
+async function openRankModal(){
+  if(fbAuth && fbAuth.uid) await syncMyRank();
+  await fetchLeaderboard();
+  const myNet = netWorth();
+  const myLbl = (fbAuth && fbAuth.handle) ? '@'+fbAuth.handle : (S.profile.handle ? '@' + S.profile.handle : T('you'));
+  const rows = onlineRankLive
+    ? onlineRank
+    : [...RIVALS, { name:myLbl, val:myNet, me:true }].sort((a,b) => b.val - a.val);
+  const badge = onlineRankLive
+    ? `<span class="tag tag-hot">🟢 ${T('liveRank')}</span>`
+    : `<div class="note" style="margin-bottom:10px">${T('rankNote')}</div>`;
+  openModal(`
+    <h3>🏆 ${T('rankTitle')}</h3>
+    <div style="margin-bottom:10px">${badge}</div>
+    ${rows.map((r,i) => `
+      <div class="rank-row ${r.me?'me':''}">
+        <div class="rk-n ${i<3?'rk-'+(i+1):''}">${i+1}</div>
+        <div style="flex:1;font-weight:800">${esc(r.name)} ${r.region?`<small style="color:var(--mut)">${esc(r.region)}</small>`:''}</div>
+        <div class="val amb">${fmt(r.val)}</div>
+      </div>
+    `).join('')}
+    <div class="gap6" style="margin-top:8px">
+      ${!fbAuth ? `<button class="btn btn-em w100" id="rkAuth">☁️ ${T('loginTab')}</button>` : ''}
+      <button class="btn btn-ghost w100" id="clRk">${T('close')}</button>
+    </div>
+  `);
+  $('clRk').onclick = closeModal;
+  const ra = $('rkAuth'); if(ra) ra.onclick = () => openAuthModal('signup');
+}
+
+function openStatsModal(){
+  openModal(`
+    <h3>📊 ${T('statsTitle')}</h3>
+    <div class="card">
+      <div class="row"><span>${T('net')}</span><b class="val amb">${fmt(netWorth())}</b></div>
+      <div class="row" style="margin-top:7px"><span>${T('totalProfit')}</span><b class="val em">${fmt(S.stats.profit)}</b></div>
+      <div class="row" style="margin-top:7px"><span>${T('trades')}</span><b>${S.stats.trades}</b></div>
+      <div class="row" style="margin-top:7px"><span>${T('bestDeal')}</span><b class="val cy">${fmt(S.stats.best)}</b></div>
+      <div class="row" style="margin-top:7px"><span>${T('level')}</span><b>Lv.${S.lv} (${S.xp}/${S.lv*100})</b></div>
+    </div>
+    <div class="gap6">
+      <button class="btn btn-rose w100" id="doReset">${T('reset')}</button>
+      <button class="btn btn-ghost w100" id="clSt">${T('close')}</button>
+    </div>
+  `);
+  $('clSt').onclick = closeModal;
+  $('doReset').onclick = () => {
+    openModal(`
+      <h3>⚠️ ${T('reset')}</h3>
+      <p class="item-sub" style="margin:8px 0 14px">${T('resetConfirm')}</p>
+      <div class="gap6">
+        <button class="btn btn-rose w100" id="yesRst">${T('yesReset')}</button>
+        <button class="btn btn-ghost w100" id="noRst">${T('cancel')}</button>
+      </div>
+    `);
+    $('noRst').onclick = closeModal;
+    $('yesRst').onclick = () => {
+      try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+      S = defaultState(); genMarket(); closeModal(); render();
+    };
+  };
+}
+
+// --- Rendering ---
+function updateHeader(){
+  $('lblCash').textContent = T('cash');
+  $('lblNet').textContent = T('net');
+  $('lblPass').textContent = T('pass');
+  $('vCash').textContent = fmt(S.cash);
+  $('vNet').textContent = fmt(netWorth());
+  $('vPass').textContent = '+' + fmt(passivePerMin());
+  $('btnLang').textContent = S.lang.toUpperCase();
+  const bdEl = $('btnDiff');
+  if(bdEl){ const d = getDiff(); bdEl.textContent = d.icon + ' ' + (S.lang==='tr'?d.tr:d.en); }
+  $('btnMute').textContent = S.muted ? '🔇' : '🔊';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  const evT = eventText(); const list = T('ticker'); $('tickerTxt').textContent = evT ? ('⚡ ' + evT + ' (' + S.event.left + 's)') : list[Math.floor(tickCnt/8) % list.length];
+}
+
+function renderEventBanner(){
+  if(!S.event || !S.event.id) return '';
+  const dn = S.event.mult < 1;
+  return `<div class="ev-banner ${dn?'dn':''}"><span>${dn?'📉':'📈'} ${esc(eventText())}</span><span id="evTime">${S.event.left}s</span></div>`;
+}
+
+function renderHome(){
+  const need = S.lv * 100;
+  const openDeals = S.market.filter(x => !x.closed).length;
+  const listedCnt = S.inv.filter(x => x.listed).length;
+  const dailyAvail = S.lastDaily !== todayStr();
+  const handleTxt = (fbAuth && fbAuth.handle) ? ('🟢 @' + esc(fbAuth.handle)) : (S.profile.handle ? ('@' + esc(S.profile.handle)) : (S.lang==='tr'?'Giriş / @kullaniciadi':'Login / @handle'));
+  return `
+    ${renderEventBanner()}
+    <div class="card hero">
+      <div class="hero-top">
+        <div>
+          <h2>${getLeague(netWorth()).icon} ${T('level')} ${S.lv} ${S.lang==='tr'?'Esnaf':'Merchant'} <small style="font-size:12px;color:#fbbf24">${S.lang==='tr'?getLeague(netWorth()).tr:getLeague(netWorth()).en}</small></h2>
+          <p>${T('rep')}: ${S.xp} / ${need} XP • ${T('energy')}: ${S.energy}/100 • 💳 ${S.creditScore||650}</p>
+          <span class="prof-pill" id="btnProf">👤 ${handleTxt} · ${esc(S.profile.region||'TR')}</span>
+        </div>
+        <button class="btn btn-amb btn-sm" id="btnCoffee" style="opacity:${hasCoffeeRight()?1:0.5}">${hasCoffeeRight() ? `☕ ${fmt(1500)} (1/1)` : `☕ ${T("coffeeUsed")}`}</button>
+      </div>
+      <div class="bar"><i style="width:${Math.min(100, S.energy)}%"></i></div>
+      <div class="gap6" style="margin-top:11px">
+        <button class="btn btn-em" style="flex:1" id="btnShift">💼 ${T('workBtn')}</button>
+        ${dailyAvail ? `<button class="btn btn-amb btn-sm" id="btnDaily">🎁 ${T('dailyBtn')}</button>` : ''}
+        ${S.rentPool >= 1 ? `<button class="btn btn-cy" id="btnRent">🏢 ${T('collect')} ${fmt(S.rentPool)}</button>` : ''}
+      </div>
+      <div style="margin-top:7px">
+        <button class="btn btn-amb btn-sm w100" id="btnAdBoost">🎬 ${S.lang==='tr'?'Ödüllü Reklam: +40 Enerji & +₺2.500':'Rewarded Ad: +40 Energy & +2,500'}</button>
+      </div>
+    </div>
+
+    <div class="sec-t"><span>${T('appsTitle')}</span><small id="upkeepLbl">🧾 ${T("upkeepIn")}: ${S.upkeepLeft||45}s • v7.4</small></div>
+    <div class="app-grid">
+      <button class="app-ic" data-go="market"><div class="sq" style="background:linear-gradient(135deg,#059669,#10b981)">🛒${openDeals?`<i class="badge">${openDeals}</i>`:''}</div><span>${T('appMarket')}</span></button>
+      <button class="app-ic" data-go="inv"><div class="sq" style="background:linear-gradient(135deg,#d97706,#f59e0b)">📦${S.inv.length?`<i class="badge">${S.inv.length}</i>`:''}</div><span>${T('appInv')}</span></button>
+      <button class="app-ic" data-go="estate"><div class="sq" style="background:linear-gradient(135deg,#0284c7,#06b6d4)">🏢</div><span>${T('appEstate')}</span></button>
+      <button class="app-ic" data-go="bank"><div class="sq" style="background:linear-gradient(135deg,#4f46e5,#6366f1)">🏦</div><span>${T('appBank')}</span></button>
+      <button class="app-ic" id="icWork"><div class="sq" style="background:linear-gradient(135deg,#0f766e,#14b8a6)">💼</div><span>${T('appWork')}</span></button>
+      <button class="app-ic" data-go="bank"><div class="sq" style="background:linear-gradient(135deg,#b45309,#eab308)">🥇</div><span>${T('appGold')}</span></button>
+      <button class="app-ic" id="icRank"><div class="sq" style="background:linear-gradient(135deg,#be123c,#f43f5e)">🏆</div><span>${T('appRank')}</span></button>
+      <button class="app-ic" id="icAuc"><div class="sq" style="background:linear-gradient(135deg,#7c3aed,#a855f7)">🔨</div><span>${T('appAuction')}</span></button>
+      <button class="app-ic" id="icComp"><div class="sq" style="background:linear-gradient(135deg,#0f766e,#0284c7)">🏛️</div><span>${T('appCompany')}</span></button>
+      <button class="app-ic" id="icAch"><div class="sq" style="background:linear-gradient(135deg,#ca8a04,#f59e0b)">🏅</div><span>${T('appAch')}</span></button>
+      <button class="app-ic" id="icStats"><div class="sq" style="background:linear-gradient(135deg,#334155,#64748b)">📊</div><span>${T('appStats')}</span></button>
+    </div>
+
+    ${listedCnt > 0 ? `<div class="card"><div class="row"><span>🏷️ ${listedCnt} ${T('listed')}</span><button class="btn btn-ghost btn-sm" data-go="inv">${T('appInv')} →</button></div></div>` : ''}
+
+    <div class="sec-t"><span>🎯 ${T('questsTitle')}</span><small>${S.creditScore||650} pt</small></div>
+    ${(() => {
+      resetQuestsIfNewDay();
+      const q = S.quests;
+      const list = [
+        { k:'trade',  lbl:T('qTrade'),  cur:q.trade,  max:2, done:q.cTrade,  rew:6000 },
+        { k:'repair', lbl:T('qRepair'), cur:q.repair, max:1, done:q.cRepair, rew:5500 },
+        { k:'prop',   lbl:T('qProp'),   cur:q.prop,   max:1, done:q.cProp,   rew:9000 }
+      ];
+      return list.map(x => `
+        <div class="item" style="padding:8px 10px;margin-bottom:7px">
+          <div class="item-mid">
+            <div class="item-name" style="font-size:12.5px">${esc(x.lbl)}</div>
+            <div class="item-sub">${Math.min(x.cur,x.max)}/${x.max} · +${fmt(x.rew)}</div>
+          </div>
+          ${x.done
+            ? `<span class="tag tag-hot">✓ ${T('claimed')}</span>`
+            : `<button class="btn ${x.cur>=x.max?'btn-em':'btn-ghost'} btn-sm" data-q="${x.k}" ${x.cur<x.max?'disabled':''}>${T('claim')}</button>`}
+        </div>
+      `).join('');
+    })()}
+
+    <div class="sec-t"><span>🔥 ${T('marketTitle')}</span><small>${S.refreshIn}s</small></div>
+    ${S.market.filter(x=>!x.closed).slice(0,2).map(renderDealCard).join('')}
+  `;
+}
+
+function renderDealCard(d){
+  const c = CATALOG.find(x => x.id === d.cid);
+  const name = S.lang==='tr'?c.tr:c.en;
+  return `
+    <div class="item">
+      <div class="item-ic">${c.icon}</div>
+      <div class="item-mid">
+        <div class="item-name">${esc(name)}
+          ${d.hot?`<span class="tag tag-hot">${T('dealHot')}</span>`:''}
+          ${d.rare?`<span class="tag tag-rare">${T('dealRare')}</span>`:''}
+          ${(d.cond!==undefined && d.cond<100)?`<span class="tag tag-dn">🔧 %${d.cond}</span>`:''}
+        </div>
+        <div class="item-sub">${T('nowVal')}: ~${fmt(d.valueEst)} • <span class="${d.trend>0?'em':'rose'}" style="color:${d.trend>0?'#34d399':'#f87171'}">${d.trend>0?'▲':'▼'}</span></div>
+      </div>
+      <div class="item-r">
+        <div class="price">${fmt(d.price)}</div>
+        <div class="gap6" style="margin-top:5px;justify-content:flex-end">
+          <button class="btn btn-ghost btn-sm" data-bg="${d.uid}">${T('bargain')}</button>
+          <button class="btn btn-em btn-sm" data-buy="${d.uid}">${T('buyNow')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMarket(){
+  const cats = ['all','online','tech','auto','watch','antique'];
+  if(S.catFilter === 'online'){
+    const body = onlineLoading
+      ? `<div class="empty"><b>…</b></div>`
+      : (onlineListings.length
+          ? onlineListings.map(l => {
+              const c = CATALOG.find(x => x.id === l.cid) || CATALOG[0];
+              const mine = fbAuth && l.sellerUid === fbAuth.uid;
+              return `
+                <div class="item">
+                  <div class="item-ic">${c.icon}</div>
+                  <div class="item-mid">
+                    <div class="item-name">${esc(S.lang==='tr'?c.tr:c.en)} <span class="tag tag-up">@${esc(l.sellerHandle||'trader')}</span> ${(l.cond!==undefined && l.cond<100)?`<span class="tag tag-dn">🔧 %${l.cond}</span>`:''}</div>
+                    <div class="item-sub">${esc(l.region||'GLOBAL')}</div>
+                  </div>
+                  <div class="item-r">
+                    <div class="price">${fmt(l.ask)}</div>
+                    <button class="btn ${mine?'btn-ghost':'btn-em'} btn-sm" data-onbuy="${l.id}" style="margin-top:4px">${mine?T('cancelList'):T('buyNow')}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="empty"><b>${T('onlineTab')}</b>${T('onlineEmpty')}</div>`);
+    return `
+      ${renderEventBanner()}
+      <div class="sec-t"><span>🛒 ${T('marketTitle')}</span><button class="pill-btn" id="btnOnRef">↻ ${T('refreshBtn')}</button></div>
+      <div class="chips">
+        ${cats.map(cat => `<button class="chip ${S.catFilter===cat?'on':''}" data-cat="${cat}">${cat==='all'?T('all'):(cat==='online'?T('onlineTab'):I18N[S.lang].cats[cat])}</button>`).join('')}
+      </div>
+      ${body}
+    `;
+  }
+  const items = S.market.filter(d => {
+    if(d.closed) return false;
+    if(S.catFilter === 'all') return true;
+    const c = CATALOG.find(x => x.id === d.cid);
+    return c && c.cat === S.catFilter;
+  });
+  return `
+    ${renderEventBanner()}
+    <div class="sec-t"><span>🛒 ${T('marketTitle')}</span><button class="pill-btn" id="btnRef">↻ ${T('refreshBtn')} (${S.refreshIn}s)</button></div>
+    <div class="chips">
+      ${cats.map(cat => `<button class="chip ${S.catFilter===cat?'on':''}" data-cat="${cat}">${cat==='all'?T('all'):(cat==='online'?T('onlineTab'):I18N[S.lang].cats[cat])}</button>`).join('')}
+    </div>
+    ${items.length ? items.map(renderDealCard).join('') : `<div class="empty"><b>${T('refreshBtn')}...</b></div>`}
+  `;
+}
+
+function renderInv(){
+  if(!S.inv.length){
+    return `<div class="sec-t"><span>📦 ${T('invTitle')}</span></div><div class="empty"><b>${T('invEmpty')}</b>${T('invEmptySub')}<br><br><button class="btn btn-em" data-go="market">${T('appMarket')} →</button></div>`;
+  }
+  return `
+    <div class="sec-t"><span>📦 ${T('invTitle')}</span><small>${S.inv.length}</small></div>
+    ${S.inv.map(it => {
+      const c = CATALOG.find(x => x.id === it.cid);
+      const mv = itemMarketVal(it);
+      const diff = mv - it.cost;
+      const pct = it.cost ? Math.round((diff/it.cost)*100) : 0;
+      const cond = it.cond !== undefined ? it.cond : 100;
+      const repFee = cond < 100 ? Math.round(c.base * ((100-cond)/100) * 0.24) : 0;
+      const cCol = cond >= 85 ? '#10b981' : cond >= 65 ? '#f59e0b' : '#ef4444';
+      return `
+        <div class="item">
+          <div class="item-ic">${c.icon}</div>
+          <div class="item-mid">
+            <div class="item-name">${esc(S.lang==='tr'?c.tr:c.en)} ${it.listed?`<span class="tag tag-up">${T('listed')}</span>`:''}</div>
+            <div class="item-sub">${T('boughtFor')}: ${fmt(it.cost)} • ${T('nowVal')}: ${fmt(mv)} <span style="color:${diff>=0?'#34d399':'#f87171'};font-weight:800">(${pct>=0?'+':''}${pct}%)</span></div>
+            ${cond < 100 ? `<div class="item-sub" style="color:${cCol}">🔧 ${T('cond')}: %${cond}</div><div class="cond-bar"><i style="width:${cond}%;background:${cCol}"></i></div>` : ''}
+            ${it.listed?`<div class="item-sub" style="color:#fbbf24">🏷️ ${fmt(it.ask)}</div>`:''}
+          </div>
+          <div class="item-r">
+            <div class="gap6" style="flex-direction:column;align-items:flex-end">
+              ${it.listed
+                ? `<button class="btn btn-ghost btn-sm" data-unlist="${it.uid}">${T('cancelList')}</button>`
+                : `${cond < 100 ? `<button class="btn btn-amb btn-sm" data-repair="${it.uid}">🔧 ${T('repair')} (${fmt(repFee)})</button>` : (c.cat==='auto' ? `<button class="btn btn-ghost btn-sm" data-modopen="${it.uid}">🎨 ${T('modBtn')}</button>` : '')}<button class="btn btn-cy btn-sm" data-list="${it.uid}">${T('listIt')}</button><button class="btn btn-ghost btn-sm" data-onpost="${it.uid}">${T('postOnline')}</button><button class="btn btn-em btn-sm" data-sell="${it.uid}">${T('sellNow')}</button>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function renderCityMapSvg(){
+  const pts = CITIES.map(c => ({ c, ok:!!S.cities[c.id], sel:(S.selCity===c.id), cnt:(S.builds||[]).filter(b=>b.city===c.id && b.state==='rented').length }));
+  let lines = '';
+  for(let i=0;i<pts.length-1;i++){
+    const a = pts[i], b = pts[i+1];
+    lines += `<line x1="${a.c.x}" y1="${a.c.y}" x2="${b.c.x}" y2="${b.c.y}" stroke="${b.ok?'#10b981':'#334155'}" stroke-width="${b.ok?'2.5':'1.5'}" stroke-dasharray="${b.ok?'':'4 4'}"/>`;
+  }
+  const nodes = pts.map(({c, ok, sel, cnt}) => {
+    const fill = sel ? '#06b6d4' : (ok ? '#10b981' : '#1e293b');
+    const ring = sel ? '<circle cx="'+c.x+'" cy="'+c.y+'" r="14" fill="none" stroke="#06b6d4" stroke-width="1.5" opacity=".55"/>' : '';
+    return `<g class="map-node" data-selcity="${c.id}">
+      ${ring}
+      <circle cx="${c.x}" cy="${c.y}" r="10" fill="${fill}" stroke="#0f172a" stroke-width="2"/>
+      <text x="${c.x}" y="${c.y+3.5}" text-anchor="middle" font-size="9" fill="#fff">${ok?c.icon:'🔒'}</text>
+      <text x="${c.x}" y="${c.y+21}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${ok?'#e2e8f0':'#64748b'}">${S.lang==='tr'?c.tr:c.en}${cnt>0?' ('+cnt+')':''}</text>
+    </g>`;
+  }).join('');
+  return `<div class="map-box"><svg viewBox="0 0 340 120" width="100%" height="122" style="display:block">${lines}${nodes}</svg></div>`;
+}
+
+function renderEstate(){
+  const tr = S.lang==='tr';
+  const curTab = S.estateTab || 'map';
+  const cLv = S.compLv || 1;
+  const need = compXpNeed(cLv);
+  const pct = cLv >= 10 ? 100 : Math.min(100, Math.round(((S.compXp||0)/need)*100));
+  const sc = cityObj(S.selCity || 'gaziantep');
+  const activeBuilds = (S.builds||[]).filter(b => b.state === 'building' || b.state === 'done');
+
+  let body = '';
+  if(curTab === 'map'){
+    body = renderCityMapSvg() + CITIES.map(c => {
+      const ok = !!S.cities[c.id];
+      const sel = (S.selCity === c.id);
+      const cnt = (S.builds||[]).filter(b => b.city===c.id && b.state==='rented').length;
+      const bCnt = (S.builds||[]).filter(b => b.city===c.id && b.state==='building').length;
+      return `<div class="city-card ${ok?'':'locked'} ${sel?'sel':''}">
+        <div class="item-ic" style="width:42px;height:42px;font-size:21px">${ok?c.icon:'🔒'}</div>
+        <div class="item-mid">
+          <div class="item-name">${esc(tr?c.tr:c.en)} ${ok?`<span class="tag tag-hot">${cnt} ${tr?'yapı':'bld'}</span>`:''} ${bCnt>0?`<span class="tag tag-rare">🏗️ ${bCnt}</span>`:''}</div>
+          <div class="item-sub">${esc(tr?c.trDesc:c.enDesc)}</div>
+          <div class="pill-row">
+            <span class="mini-tag ok">${tr?'Kira':'Rent'} ×${c.rentM}</span>
+            <span class="mini-tag lk">${tr?'Vergi':'Tax'} ×${c.taxM}</span>
+            <span class="mini-tag cy">${tr?'Arsa':'Land'} ×${c.landM}</span>
+          </div>
+        </div>
+        <div class="item-r">
+          ${ok
+            ? `<button class="btn ${sel?'btn-cy':'btn-em'} btn-sm" data-entercity="${c.id}">${tr?'İnşaat':'Build'}</button>`
+            : `<button class="btn btn-amb btn-sm" data-unlockcity="${c.id}">Lv.${c.reqLv}<br><small>${fmt(c.unlockCost)}</small></button>`}
+        </div>
+      </div>`;
+    }).join('');
+  } else if(curTab === 'build'){
+    const rentedHere = (S.builds||[]).filter(b => b.state==='rented' && b.city===sc.id);
+    const cityPop = rentedHere.reduce((acc, b) => acc + (buildObj(b.type).pop || 20), 0);
+    const cityRent = rentedHere.reduce((acc, b) => acc + (b.rent || 0), 0);
+    const bCat = S.buildCat || 'all';
+    const filteredBT = BUILD_TYPES.filter(bt => bCat === 'all' || bt.cat === bCat);
+    body = `
+      <div class="card" style="padding:10px;margin-bottom:8px">
+        <div class="row">
+          <span>${sc.icon} <b>${esc(tr?sc.tr:sc.en)}</b> <span class="mini-tag ok">${tr?'Kira':'Rent'} ×${sc.rentM}</span> <span class="mini-tag cy">${tr?'Arsa':'Land'} ×${sc.landM}</span></span>
+          <button class="btn btn-ghost btn-sm" data-etab="map">${tr?'Şehir Değiştir':'Switch City'}</button>
+        </div>
+        <div class="cstats">
+          <div class="cstat"><div class="lbl">${tr?'Nüfus':'Pop'}</div><div class="val cy">${cityPop.toLocaleString()}</div></div>
+          <div class="cstat"><div class="lbl">${tr?'Yapı Sayısı':'Buildings'}</div><div class="val em">${rentedHere.length}</div></div>
+          <div class="cstat"><div class="lbl">${tr?'Şehir Geliri':'City Rent'}</div><div class="val amb nowrap">+${fmt(cityRent)}/${T('minUnit')}</div></div>
+        </div>
+      </div>
+      ${activeBuilds.length ? `<div class="sec-t"><span>🏗️ ${tr?'Aktif Şantiyeler & Teslim':'Active Builds & Handover'}</span><small>${activeBuilds.length}/3</small></div>` + activeBuilds.map(b => {
+        const bt = buildObj(b.type), bc = cityObj(b.city);
+        const done = b.state === 'done';
+        const p = done ? 100 : Math.min(100, Math.round(((b.total - b.left)/Math.max(1,b.total))*100));
+        const phase = done ? (tr?'✅ Teslime Hazır!':'✅ Ready!') : (p<35?(tr?'Temel Atılıyor':'Foundation'):p<75?(tr?'Kaba İnşaat':'Structure'):(tr?'İnce İşler':'Finishing'));
+        const rush = Math.max(1500, Math.round(b.cost * 0.14));
+        return `<div class="card" style="padding:10px;margin-bottom:8px">
+          <div class="row">
+            <div><b>${bt.icon} ${esc(tr?bt.tr:bt.en)}</b> <span class="mini-tag">${bc.icon} ${esc(bc.tr)}</span></div>
+            <small id="bTxt_${b.id}" style="color:${done?'#6ee7b7':'#fcd34d'};font-weight:700">${phase}${done?'':' · '+b.left+'s'}</small>
+          </div>
+          <div class="bbar-bg"><div id="bBar_${b.id}" class="bbar-fill ${done?'done':''}" style="width:${p}%"></div></div>
+          <div class="gap6" style="margin-top:8px">
+            ${done
+              ? `<button class="btn btn-em btn-sm w100" data-bdeliver="${b.id}:sell">💰 ${tr?'Sat':'Sell'} (+${fmt(b.sellVal)})</button>
+                 <button class="btn btn-cy btn-sm w100" data-bdeliver="${b.id}:rent">🔑 ${tr?'Kiraya Ver':'Rent'} (+${fmt(b.rent)}/${T('minUnit')})</button>`
+              : `<button class="btn btn-amb btn-sm w100" data-brush="${b.id}">⚡ ${tr?'Hızlandır':'Rush'} (${fmt(rush)})</button>
+                 <button class="btn btn-cy btn-sm w100" data-badrush="${b.id}">🎬 ${tr?'Reklam (-%50)':'Ad (-50%)'}</button>`}
+          </div>
+        </div>`;
+      }).join('') : ''}
+      ${S.cityEv && S.cityEv.id ? (() => { const ce = CITY_EVENTS.find(e=>e.id===S.cityEv.id); return ce ? `<div class="cevent-bar"><span>📢 ${esc(tr?ce.tr:ce.en)}</span><b id="cevLeft">${S.cityEv.left}s</b></div>` : ''; })() : ''}
+      ${S.distressed ? (() => { const d = S.distressed, dbt = buildObj(d.type), dc = cityObj(d.city); return `<div class="dist-card"><div class="row"><div><b>🏚️ ${tr?'İcra Arsası (%50 Hazır!)':'Distressed Build (50%!)'}</b><div class="item-sub">${dbt.icon} ${esc(tr?dbt.tr:dbt.en)} · ${dc.icon} ${esc(dc.tr)} · ⏱ ${d.left}s</div></div><button class="btn btn-amb btn-sm nowrap" id="btnBuyDist">${tr?'Al':'Buy'}<br><small>${fmt(d.price)}</small></button></div></div>`; })() : ''}
+      <div class="sec-t"><span>🧱 ${tr?'Yeni İnşaat Başlat':'Start New Build'} (${filteredBT.length}/${BUILD_TYPES.length})</span><small>${tr?'İşçi hızı':'Speed'}: %${Math.round((1-buildSpeedMult())*100)}</small></div>
+      <div class="bcat-bar">
+        ${BUILD_CATS.map(ct => `<button class="bcat-pill ${bCat===ct.id?'on':''}" data-bcat="${ct.id}">${ct.ic} ${tr?ct.tr:ct.en}</button>`).join('')}
+      </div>
+      <div class="bgrid-land">${filteredBT.map(bt => {
+        const cost = Math.round(bt.cost * sc.landM);
+        const dur = Math.max(12, Math.round(bt.dur * buildSpeedMult()));
+        const rent = Math.round(bt.rent * sc.rentM);
+        const locked = cLv < bt.reqLv;
+        return `<div class="item">
+          <div class="item-ic">${bt.icon}</div>
+          <div class="item-mid">
+            <div class="item-name">${esc(tr?bt.tr:bt.en)} ${locked?`<span class="tag tag-rare">Lv.${bt.reqLv}</span>`:''}</div>
+            <div class="item-sub"><span class="nowrap">⏱ ${dur}s</span> · <span class="nowrap">🔑 +${fmt(rent)}/${T('minUnit')}</span> · <span class="nowrap">👥 +${bt.pop}</span> · <span class="nowrap">+${bt.xp} XP</span></div>
+          </div>
+          <button class="btn ${locked?'btn-ghost':'btn-em'} btn-sm nowrap" data-sbuild="${bt.id}" ${locked?'disabled':''}>${tr?'Başlat':'Build'}<br><small>${fmt(cost)}</small></button>
+        </div>`;
+      }).join('')}
+      </div>${rentedHere.length ? `<div class="sec-t"><span>🔑 ${tr?'Kiradaki Yapılar':'Rented Properties'} (${sc.tr})</span></div>` + rentedHere.map(b => {
+        const bt = buildObj(b.type), cond = b.cond !== undefined ? b.cond : 100, needFix = cond < 70, mCost = Math.max(800, Math.round(b.cost * 0.06));
+        return `<div class="item" style="padding:8px 10px">
+          <div class="item-ic" style="width:36px;height:36px;font-size:19px">${bt.icon}</div>
+          <div class="item-mid">
+            <div class="item-name">${esc(tr?bt.tr:bt.en)} <span class="mini-tag ${needFix?'lk':'ok'}">${needFix?'⚠️':'✓'} %${cond}</span></div>
+            <div class="item-sub">+${fmt(needFix?Math.round(b.rent*0.7):b.rent)}/${T('minUnit')} · ${tr?'Değer':'Val'}: ${fmt(Math.round(b.sellVal*1.08))}</div>
+          </div>
+          <div style="display:flex;gap:4px">
+            ${cond < 95 ? `<button class="btn btn-cy btn-sm nowrap" data-bmaint="${b.id}">🔧<br><small>${fmt(mCost)}</small></button>` : ''}
+            <button class="btn btn-amb btn-sm nowrap" data-bsellr="${b.id}">💰 ${tr?'Sat':'Sell'}</button>
+          </div>
+        </div>`;
+      }).join('') : ''}
+    `;
+  } else if(curTab === 'team'){
+    const internOk = !!(S.staff && S.staff.intern);
+    body = `
+      <div class="note" style="margin-bottom:8px">${tr?'1★–5★ arası uzman işe al ve terfi ettir. Yüksek yıldız = daha hızlı inşaat, düşük vergi ve yüksek kira!':'Hire & promote 1★–5★ specialists. Higher stars = faster builds, lower tax & higher rent!'}</div>
+      ${TEAM_ROLES.map(r => {
+        const st = roleStar(r.id);
+        const bonus = st > 0 ? r.vals[st-1] : 0;
+        const wage = rosterWage(r.id, st);
+        const nextCost = st < 5 ? rosterCost(r.id, st+1) : 0;
+        return `<div class="item" style="padding:10px">
+          <div class="item-ic" style="width:42px;height:42px;font-size:22px">${r.icon}</div>
+          <div class="item-mid">
+            <div class="item-name">${esc(tr?r.tr:r.en)} ${starsHtml(st)}</div>
+            <div class="item-sub">${esc(tr?r.trB:r.enB)}: <b>${st>0?r.sign+'%'+bonus:(tr?'Yok':'None')}</b> · ${T('wage')}: ${fmt(wage)}</div>
+          </div>
+          <div class="item-r" style="display:flex;flex-direction:column;gap:4px">
+            ${st>=5 ? `<span class="tag tag-rare">MAX 5★</span>` : `<button class="btn ${st===0?'btn-cy':'btn-amb'} btn-sm" data-rup="${r.id}">${st===0?(tr?'Al (1★)':'Hire 1★'):('★ Yükselt')}<br><small>${fmt(nextCost)}</small></button>`}
+            ${st>0 ? `<button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:10px" data-rdown="${r.id}">${tr?'Çıkar -1★':'Fire -1★'}</button>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="sec-t"><span>🧑‍💼 ${tr?'Pazar Asistanı':'Market Assistant'}</span></div>
+      <div class="item" style="padding:9px 10px">
+        <div class="item-ic" style="width:40px;height:40px;font-size:20px">🧑‍💼</div>
+        <div class="item-mid">
+          <div class="item-name">${tr?'Çırak (Pazar Asistanı)':'Junior Assistant'} ${internOk?`<span class="tag tag-hot">✓ ${T('hired')}</span>`:''}</div>
+          <div class="item-sub">${tr?'Mesai +%35, Onarım -%20':'Shift +35%, Repair -20%'} · ${T('wage')}: ${fmt(450)}</div>
+        </div>
+        ${internOk ? '' : `<button class="btn btn-cy btn-sm" data-hire="intern">${T('hire')}<br><small>${fmt(18000)}</small></button>`}
+      </div>
+    `;
+  } else {
+    body = `<div class="sec-t"><span>🏢 ${T('estateTitle')}</span></div>` + PROPERTIES.map(p => {
+      const lv = S.props[p.id] || 0;
+      const cost = lv === 0 ? p.price : Math.round(p.price * 0.72 * lv);
+      const rNow = lv > 0 ? Math.round(p.rent * (1 + (lv-1)*0.65)) : p.rent;
+      return `<div class="item">
+        <div class="item-ic">${p.icon}</div>
+        <div class="item-mid">
+          <div class="item-name">${esc(tr?p.tr:p.en)} ${lv>0?`<span class="tag tag-hot">Lv.${lv}</span>`:''}</div>
+          <div class="item-sub">${T('rent')}: +${fmt(rNow)}/${T('minUnit')}</div>
+        </div>
+        <div class="item-r">
+          ${lv >= 5 ? `<span class="tag tag-rare">${T('maxLv')}</span>` : `<button class="btn ${lv===0?'btn-em':'btn-amb'} btn-sm" data-prop="${p.id}">${lv===0?T('buyProp'):T('upgrade')}<br><small>${fmt(cost)}</small></button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  return `
+    <div class="card hero">
+      <div class="row">
+        <div>
+          <div class="item-sub">${tr?'Şirket Seviyesi':'Company Level'} · <b>Lv.${cLv}</b> ${esc(compTitle())}</div>
+          <h2 style="margin-top:2px">+${fmt(passivePerMin())} <small style="font-size:12px;color:var(--mut)">/${T('minUnit')}</small></h2>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn btn-ghost btn-sm" id="btnLedger">📊</button>
+          <button class="btn btn-amb btn-sm" id="btnPrestige">👑${S.prestige?S.prestige:''}</button>
+          <button class="btn btn-cy" id="btnRent2" ${S.rentPool<1?'disabled':''}>${T('collect')} ${fmt(S.rentPool)}</button>
+        </div>
+      </div>
+      <div class="comp-bar"><div class="comp-fill" style="width:${pct}%"></div></div>
+      <div class="item-sub" style="margin-top:5px;display:flex;justify-content:space-between">
+        <span>XP: ${cLv>=10?'MAX':((S.compXp||0)+' / '+need)} · ${tr?'Kira Bonusu':'Rent Bonus'}: +%${(cLv-1)*4}</span>
+        <span>${T('wage')}: ${fmt(staffWageTotal())}</span>
+      </div>
+    </div>
+    <div class="subtabs">
+      <button class="subtab ${curTab==='map'?'on':''}" data-etab="map">🗺️ ${tr?'Şehirler':'Cities'}</button>
+      <button class="subtab ${curTab==='build'?'on':''}" data-etab="build">🏗️ ${tr?'İnşaat':'Build'}${activeBuilds.length?` (${activeBuilds.length})`:''}</button>
+      <button class="subtab ${curTab==='team'?'on':''}" data-etab="team">👥 ${tr?'Ekip ★':'Team ★'}</button>
+      <button class="subtab ${curTab==='props'?'on':''}" data-etab="props">🏢 ${tr?'Portföy':'Assets'}</button>
+    </div>
+    ${body}
+  `;
+}
+
+function renderSpark(){
+  const arr = S.goldHist;
+  const mn = Math.min(...arr)*0.995, mx = Math.max(...arr)*1.005;
+  const pts = arr.map((v,i) => {
+    const x = (i/(arr.length-1))*300;
+    const y = 66 - ((v-mn)/(mx-mn||1))*58;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const up = arr[arr.length-1] >= arr[0];
+  return `<svg class="spark" viewBox="0 0 300 72" preserveAspectRatio="none">
+    <polyline fill="none" stroke="${up?'#10b981':'#ef4444'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+  </svg>`;
+}
+
+function renderBank(){
+  const maxLoan = Math.max(50000, Math.round(netWorth()*0.4));
+  const canBorrow = Math.max(0, maxLoan - S.loan);
+  const fxList = [
+    { k:'USD', flag:'🇺🇸', name:'USD' },
+    { k:'EUR', flag:'🇪🇺', name:'EUR' },
+    { k:'GBP', flag:'🇬🇧', name:'GBP' }
+  ];
+  const liveBadge = S.fxMeta.live
+    ? `<span class="tag tag-hot">🟢 ${T('fxLive')} · ${esc(S.fxMeta.date)}</span>`
+    : `<span class="tag tag-rare">${T('fxSim')}</span>`;
+  return `
+    <div class="card">
+      <div class="row">
+        <h3 style="margin:0;font-size:15px">💱 ${T('fxTitle')}</h3>
+        <button class="pill-btn" id="btnFxSync" ${S.fxMeta.loading?'disabled':''}>${S.fxMeta.loading?'…':'↻ '+T('fxSync')}</button>
+      </div>
+      <div style="margin:6px 0 8px">${liveBadge}</div>
+      ${fxList.map(c => {
+        const rate = S.fxRates[c.k] || 1;
+        const held = S.fx[c.k] || 0;
+        const cost100 = Math.round(rate * 100);
+        return `
+          <div class="item" style="margin-bottom:7px;padding:8px 10px">
+            <div class="item-ic" style="width:38px;height:38px;font-size:20px">${c.flag}</div>
+            <div class="item-mid">
+              <div class="item-name">${c.name} <span class="price" style="font-size:13px;color:#34d399">${rate.toFixed(2)} ₺</span></div>
+              <div class="item-sub">${T('fxOwn')}: <b>${held} ${c.name}</b> (${fmt(held*rate)})</div>
+            </div>
+            <div class="gap6" style="flex-wrap:nowrap">
+              <button class="btn btn-em btn-sm" data-fxb="${c.k}" style="padding:6px 8px;font-size:11px">${T('buy100')}<br><small>${fmt(cost100)}</small></button>
+              <button class="btn btn-rose btn-sm" data-fxs="${c.k}" ${held<1?'disabled':''} style="padding:6px 8px;font-size:11px">${T('sellAll')}</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+      <div class="item-sub" style="margin-top:4px;font-size:10.5px">${T('fxSource')}</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <h3 style="margin:0;font-size:15px">₿ ${T('cryptoTitle')}</h3>
+        <span class="tag ${S.cryptoLive?'tag-hot':'tag-rare'}">${S.cryptoLive?T('cryptoLive'):T('fxSim')}</span>
+      </div>
+      ${['BTC','ETH'].map(sym => {
+        const pr = S.cryptoPrices[sym] || 1;
+        const held = Number((S.crypto[sym]||0).toFixed(4));
+        const unit = sym==='BTC' ? 0.01 : 0.1;
+        const cost = Math.round(pr * unit);
+        return `<div class="item" style="margin:8px 0 0;padding:8px 10px">
+          <div class="item-ic" style="width:36px;height:36px;font-size:18px">${sym==='BTC'?'₿':'Ξ'}</div>
+          <div class="item-mid">
+            <div class="item-name">${sym} <span class="price" style="font-size:12.5px;color:#38bdf8">${fmt(pr)}</span></div>
+            <div class="item-sub">${T('fxOwn')}: ${held} ${sym}</div>
+          </div>
+          <div class="gap6" style="flex-wrap:nowrap">
+            <button class="btn btn-em btn-sm" data-crb="${sym}" style="padding:6px 8px;font-size:11px">+${unit}<br><small>${fmt(cost)}</small></button>
+            <button class="btn btn-rose btn-sm" data-crs="${sym}" ${held<=0?'disabled':''} style="padding:6px 8px;font-size:11px">${T('cryptoSell')}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <div class="row"><h3 style="margin:0;font-size:15px">🥇 ${T('goldTitle')}</h3><b class="val amb">${fmt(S.goldPrice)} / ${T('gram')}</b></div>
+      <div style="margin:8px 0">${renderSpark()}</div>
+      <div class="item-sub" style="margin-bottom:8px">${T('goldOwn')}: <b>${S.gold} ${T('gram')}</b> (${fmt(S.gold*S.goldPrice)})</div>
+      <div class="gap6">
+        <button class="btn btn-em btn-sm" id="gBuy1" style="flex:1">${T('buyGold')} 1${T('gram')}</button>
+        <button class="btn btn-em btn-sm" id="gBuy10" style="flex:1">${T('buyGold')} 10${T('gram')}</button>
+        <button class="btn btn-rose btn-sm" id="gSellAll" style="flex:1" ${S.gold<1?'disabled':''}>${T('sellGold')} (${S.gold})</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h3 style="margin:0;font-size:15px">🏦 ${T('savings')}</h3><b class="val cy">${fmt(S.bank)}</b></div>
+      <div class="item-sub" style="margin:4px 0 10px">${T('savingsSub')}</div>
+      <div class="gap6">
+        <button class="btn btn-cy btn-sm" id="bDep" style="flex:1" ${S.cash<100?'disabled':''}>${T('deposit')}</button>
+        <button class="btn btn-ghost btn-sm" id="bWit" style="flex:1" ${S.bank<1?'disabled':''}>${T('withdraw')}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h3 style="margin:0;font-size:15px">💳 ${T('loan')}</h3><b style="color:#f87171">${T('loanDebt')}: ${fmt(S.loan)}</b></div>
+      <div class="gap6" style="margin-top:10px">
+        <button class="btn btn-amb btn-sm" id="bBorrow" style="flex:1" ${canBorrow<10000?'disabled':''}>+${T('borrow')} ${fmt(Math.min(50000,canBorrow))}</button>
+        <button class="btn btn-ghost btn-sm" id="bRepay" style="flex:1" ${S.loan<1||S.cash<1?'disabled':''}>${T('repay')}</button>
+      </div>
+    </div>
+  `;
+}
+
+function render(){
+  updateHeader();
+  const v = $('view');
+  if(tab==='home') v.innerHTML = renderHome();
+  else if(tab==='market') v.innerHTML = renderMarket();
+  else if(tab==='inv') v.innerHTML = renderInv();
+  else if(tab==='estate') v.innerHTML = renderEstate();
+  else if(tab==='bank') v.innerHTML = renderBank();
+  bindView();
+}
+
+function bindView(){
+  const v = $('view');
+  v.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { tab = el.dataset.go; sfx('click'); render(); });
+  v.querySelectorAll('[data-buy]').forEach(el => el.onclick = () => buyDeal(el.dataset.buy));
+  v.querySelectorAll('[data-bg]').forEach(el => el.onclick = () => openBargain(el.dataset.bg));
+  v.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => { S.catFilter = el.dataset.cat; if(S.catFilter==='online') fetchOnlineListings(); render(); });
+  v.querySelectorAll('[data-onbuy]').forEach(el => el.onclick = () => buyOnlineListing(el.dataset.onbuy));
+  v.querySelectorAll('[data-onpost]').forEach(el => el.onclick = () => postItemOnline(el.dataset.onpost));
+  const bor = $('btnOnRef'); if(bor) bor.onclick = fetchOnlineListings;
+  v.querySelectorAll('[data-sell]').forEach(el => el.onclick = () => quickSell(el.dataset.sell));
+  v.querySelectorAll('[data-repair]').forEach(el => el.onclick = () => repairItem(el.dataset.repair));
+  v.querySelectorAll('[data-list]').forEach(el => el.onclick = () => openListModal(el.dataset.list));
+  v.querySelectorAll('[data-unlist]').forEach(el => el.onclick = () => {
+    const it = S.inv.find(x => x.uid === el.dataset.unlist);
+    if(it){ it.listed = false; save(); render(); }
+  });
+  v.querySelectorAll('[data-prop]').forEach(el => el.onclick = () => buyOrUpgradeProp(el.dataset.prop));
+  v.querySelectorAll('[data-hire]').forEach(el => el.onclick = () => hireStaff(el.dataset.hire));
+  v.querySelectorAll('[data-etab]').forEach(el => el.onclick = () => { S.estateTab = el.dataset.etab; sfx('click'); save(); render(); });
+  v.querySelectorAll('[data-selcity]').forEach(el => el.onclick = () => {
+    const cid = el.dataset.selcity;
+    if(S.cities[cid]){ S.selCity = cid; S.estateTab = 'build'; sfx('click'); save(); render(); }
+    else unlockCity(cid);
+  });
+  v.querySelectorAll('[data-entercity]').forEach(el => el.onclick = () => { S.selCity = el.dataset.entercity; S.estateTab = 'build'; sfx('click'); save(); render(); });
+  v.querySelectorAll('[data-unlockcity]').forEach(el => el.onclick = () => unlockCity(el.dataset.unlockcity));
+  v.querySelectorAll('[data-bcat]').forEach(el => el.onclick = () => { S.buildCat = el.dataset.bcat; sfx('click'); save(); render(); });
+  v.querySelectorAll('[data-sbuild]').forEach(el => el.onclick = () => startBuild(S.selCity || 'gaziantep', el.dataset.sbuild));
+  v.querySelectorAll('[data-brush]').forEach(el => el.onclick = () => speedUpBuild(el.dataset.brush));
+  v.querySelectorAll('[data-bdeliver]').forEach(el => el.onclick = () => { const [id,m]=el.dataset.bdeliver.split(':'); deliverBuild(id,m); });
+  const blg = $('btnLedger'); if(blg) blg.onclick = openLedgerModal;
+  const bpr = $('btnPrestige'); if(bpr) bpr.onclick = openPrestigeModal;
+  const bbd = $('btnBuyDist'); if(bbd) bbd.onclick = buyDistressed;
+  v.querySelectorAll('[data-bmaint]').forEach(el => el.onclick = () => maintainBuild(el.dataset.bmaint));
+  v.querySelectorAll('[data-bsellr]').forEach(el => el.onclick = () => sellRentedBuild(el.dataset.bsellr));
+  v.querySelectorAll('[data-rup]').forEach(el => el.onclick = () => hireOrUpgradeRoster(el.dataset.rup));
+  v.querySelectorAll('[data-rdown]').forEach(el => el.onclick = () => fireRoster(el.dataset.rdown));
+  v.querySelectorAll('[data-q]').forEach(el => el.onclick = () => claimQuest(el.dataset.q));
+
+  const bs = $('btnShift'); if(bs) bs.onclick = doShift;
+  const bp = $('btnProf'); if(bp) bp.onclick = () => openAuthModal(fbAuth?'login':'signup');
+  const bdl = $('btnDaily'); if(bdl) bdl.onclick = claimDaily;
+  const bc = $('btnCoffee'); if(bc) bc.onclick = buyCoffee;
+  const br = $('btnRent'); if(br) br.onclick = collectRent;
+  const bad = $('btnAdBoost'); if(bad) bad.onclick = () => window.KasaGoAds.showRewarded(S.lang==='tr'?'+40 Enerji ve +₺2.500 bonus':'+40 Energy & +2,500 bonus', () => {
+    S.energy = Math.min(100, (S.energy||0) + 40);
+    S.cash += 2500;
+    sfx('cash'); toast(S.lang==='tr'?'🎁 +40 Enerji & +₺2.500 alındı!':'🎁 +40 Energy & +2,500 claimed!');
+    save(); render();
+  });
+  v.querySelectorAll('[data-badrush]').forEach(el => el.onclick = () => {
+    const bid = el.dataset.badrush;
+    window.KasaGoAds.showRewarded(S.lang==='tr'?'İnşaat süresini yarıya indir (-%50)':'Cut build time in half (-50%)', () => {
+      const b = (S.builds||[]).find(x => x.id === bid && x.state === 'building');
+      if(b){
+        b.left = Math.max(0, Math.floor(b.left * 0.5));
+        if(b.left <= 0){ b.state = 'done'; addCompXp(b.xp || 30); }
+        sfx('cash'); toast(S.lang==='tr'?'🎬 İnşaat süresi yarılandı!':'🎬 Build time halved!');
+        save(); render();
+      }
+    });
+  });
+  const br2 = $('btnRent2'); if(br2) br2.onclick = collectRent;
+  const iw = $('icWork'); if(iw) iw.onclick = doShift;
+  const ir = $('icRank'); if(ir) ir.onclick = openRankModal;
+  const is = $('icStats'); if(is) is.onclick = openStatsModal;
+  const ia = $('icAuc'); if(ia) ia.onclick = () => openAuctionModal();
+  const icp = $('icComp'); if(icp) icp.onclick = openCompanyModal;
+  const iach = $('icAch'); if(iach) iach.onclick = openAchModal;
+  v.querySelectorAll('[data-modopen]').forEach(el => el.onclick = () => openModModal(el.dataset.modopen));
+  v.querySelectorAll('[data-crb]').forEach(el => el.onclick = () => { const sym=el.dataset.crb, unit=sym==='BTC'?0.01:0.1, cost=Math.round((S.cryptoPrices[sym]||1)*unit); if(S.cash<cost){toast(T('noMoney'),true);sfx('bad');return;} S.cash-=cost; S.crypto[sym]=Number(((S.crypto[sym]||0)+unit).toFixed(4)); sfx('coin'); save(); render(); });
+  v.querySelectorAll('[data-crs]').forEach(el => el.onclick = () => { const sym=el.dataset.crs, h=S.crypto[sym]||0; if(h<=0)return; const gain=Math.round(h*(S.cryptoPrices[sym]||1)); S.cash+=gain; S.crypto[sym]=0; sfx('cash'); toast(T('soldMsg')+': '+fmt(gain)); save(); render(); });
+  const ref = $('btnRef'); if(ref) ref.onclick = () => { genMarket(); sfx('click'); save(); render(); };
+
+  const bfs = $('btnFxSync'); if(bfs) bfs.onclick = () => fetchLiveRates(true);
+  v.querySelectorAll('[data-fxb]').forEach(el => el.onclick = () => {
+    const k = el.dataset.fxb;
+    const cost = Math.round((S.fxRates[k]||1) * 100);
+    if(S.cash < cost){ toast(T('noMoney'), true); sfx('bad'); return; }
+    S.cash -= cost; S.fx[k] = (S.fx[k]||0) + 100;
+    sfx('coin'); toast(T('boughtMsg') + ': 100 ' + k); save(); render();
+  });
+  v.querySelectorAll('[data-fxs]').forEach(el => el.onclick = () => {
+    const k = el.dataset.fxs;
+    const held = S.fx[k]||0;
+    if(held < 1) return;
+    const gain = Math.round(held * (S.fxRates[k]||1));
+    S.cash += gain; S.fx[k] = 0;
+    sfx('cash'); toast(T('soldMsg') + ': ' + fmt(gain)); save(); render();
+  });
+  const gb1 = $('gBuy1'); if(gb1) gb1.onclick = () => {
+    if(S.cash < S.goldPrice){ toast(T('noMoney'), true); return; }
+    S.cash -= S.goldPrice; S.gold += 1; sfx('coin'); save(); render();
+  };
+  const gb10 = $('gBuy10'); if(gb10) gb10.onclick = () => {
+    const c = S.goldPrice * 10;
+    if(S.cash < c){ toast(T('noMoney'), true); return; }
+    S.cash -= c; S.gold += 10; sfx('coin'); save(); render();
+  };
+  const gs = $('gSellAll'); if(gs) gs.onclick = () => {
+    if(S.gold < 1) return;
+    const gain = S.gold * S.goldPrice;
+    S.cash += gain; S.gold = 0; sfx('cash'); toast(T('soldMsg') + ': ' + fmt(gain)); save(); render();
+  };
+  const bd = $('bDep'); if(bd) bd.onclick = () => { S.bank += S.cash; S.cash = 0; sfx('coin'); save(); render(); };
+  const bw = $('bWit'); if(bw) bw.onclick = () => { S.cash += S.bank; S.bank = 0; sfx('coin'); save(); render(); };
+  const bb = $('bBorrow'); if(bb) bb.onclick = () => {
+    if((S.creditScore||650) < 480){ toast(T('creditLow'), true); sfx('bad'); return; }
+    const maxL = Math.max(50000, Math.round(netWorth()*0.4));
+    const amt = Math.min(50000, Math.max(0, maxL - S.loan));
+    if(amt < 10000) return;
+    S.loan += amt; S.cash += amt; sfx('cash'); save(); render();
+  };
+  const brp = $('bRepay'); if(brp) brp.onclick = () => {
+    const pay = Math.min(S.cash, S.loan);
+    S.cash -= pay; S.loan -= pay; sfx('coin'); save(); render();
+  };
+}
+
+// Global controls
+document.querySelectorAll('#nav button').forEach(b => {
+  b.addEventListener('click', () => { tab = b.dataset.t; sfx('click'); render(); });
+});
+$('btnDiff').addEventListener('click', () => {
+  const idx = DIFF_ORDER.indexOf(S.diff);
+  S.diff = DIFF_ORDER[(idx + 1) % DIFF_ORDER.length];
+  const d = getDiff();
+  sfx('click');
+  toast(T('diffLbl') + ': ' + d.icon + ' ' + (S.lang==='tr'?d.tr:d.en) + ' (%' + Math.round(d.tax*100) + ' ' + T('taxLbl') + ')');
+  save(); render();
+});
+$('btnLang').addEventListener('click', () => { S.lang = S.lang==='tr'?'en':'tr'; save(); render(); });
+$('btnMute').addEventListener('click', () => { S.muted = !S.muted; save(); updateHeader(); });
+$('btnMenu').addEventListener('click', openStatsModal);
+
+// --- Game Loop (1s tick) ---
+function tick(){
+  tickCnt++;
+  let dirty = false;
+  const p = passivePerSec();
+  if(p > 0) S.rentPool += p;
+  if(S.energy < 100 && tickCnt % 12 === 0){ S.energy = Math.min(100, S.energy + 1); dirty = (tab==='home'); }
+
+  // Live market event countdown
+  if(S.event && S.event.left > 0){
+    S.event.left--;
+    const et = $('evTime'); if(et) et.textContent = S.event.left + 's';
+    if(S.event.left <= 0){ S.event = { id:null, cat:null, mult:1, left:0 }; dirty = true; }
+  } else if(tickCnt % 32 === 12){
+    triggerEvent(); dirty = true;
+  }
+
+  // 45s Tax, Upkeep & Loan Interest directly in RAM (fixed!)
+  S.daySec = (S.daySec !== undefined ? S.daySec : 120) - 1;
+  if(S.daySec <= 0){
+    S.daySec = 120; S.gameDay = (S.gameDay||1) + 1;
+    toast('📅 ' + (S.lang==='tr'?'Yeni Oyun Günü: Gün ':'New Day: Day ') + S.gameDay);
+    for(const b of (S.builds||[])){ if(b.state==='rented'){ b.cond = Math.max(35, (b.cond!==undefined?b.cond:100) - (6 + Math.floor(Math.random()*8))); } }
+    dirty = (tab==='estate');
+  }
+  if(S.cityEv && S.cityEv.id){
+    S.cityEv.left--;
+    const cel = $('cevLeft'); if(cel) cel.textContent = Math.max(0,S.cityEv.left) + 's';
+    if(S.cityEv.left <= 0){ S.cityEv = { id:null, left:0 }; dirty = (tab==='estate'); }
+  } else if(tickCnt % 55 === 20){
+    const ce = CITY_EVENTS[Math.floor(Math.random()*CITY_EVENTS.length)];
+    S.cityEv = { id:ce.id, left:40 };
+    toast('📢 ' + (S.lang==='tr'?ce.tr:ce.en));
+    dirty = (tab==='estate');
+  }
+  if(S.distressed){
+    S.distressed.left--;
+    if(S.distressed.left <= 0){ S.distressed = null; dirty = (tab==='estate'); }
+  } else if(tickCnt % 65 === 35){
+    spawnDistressed();
+    toast(S.lang==='tr'?'🏚️ Yeni İcra Arsası çıktı! Şehir > İnşaat':'🏚️ New distressed build in City > Build!');
+    dirty = (tab==='estate');
+  }
+  S.upkeepLeft = (S.upkeepLeft !== undefined ? S.upkeepLeft : 45) - 1;
+  const ul = $('upkeepLbl');
+  if(ul) ul.textContent = '📅 ' + (S.lang==='tr'?'Gün ':'Day ') + (S.gameDay||1) + ' • 🧾 ' + Math.max(0, S.upkeepLeft) + 's • v7.4';
+  if(S.upkeepLeft <= 0){
+    S.upkeepLeft = 45;
+    const d = getDiff();
+    if(S.loan > 0){
+      const intr = Math.round(S.loan * d.loanRate);
+      S.loan += intr;
+      ledAdd('interest', intr);
+      toast('💳 ' + T('loanIntMsg') + ': +' + fmt(intr), true);
+    }
+    let propCount = 0;
+    for(const k in (S.props || {})) propCount += (S.props[k] || 0);
+    const totalAssets = propCount + (S.inv ? S.inv.length : 0);
+    const pVal = propValueTotal();
+    const wages = staffWageTotal();
+    if(totalAssets > 0 || wages > 0){
+      const taxRate = S.diff==='hard' ? 0.035 : (S.diff==='normal' ? 0.018 : 0.008);
+      const cityTaxM = cityObj(S.selCity||'gaziantep').taxM; const bill = Math.round((pVal * taxRate * cityTaxM + S.inv.length * 350 * d.upkeep) * taxDiscountMult() + wages);
+      if(S.cash >= bill){
+        S.cash -= bill;
+        ledAdd('tax', Math.max(0, bill - wages));
+        ledAdd('wage', wages);
+        S.creditScore = Math.min(900, (S.creditScore||650) + 12);
+        toast('🧾 ' + T('upkeepPaid') + ': -' + fmt(bill));
+      } else {
+        const penalty = Math.round(bill * 1.35);
+        S.cash = Math.max(0, S.cash - penalty);
+        S.creditScore = Math.max(300, (S.creditScore||650) - 60);
+        const owned = Object.keys(S.props || {}).filter(k => S.props[k] > 0);
+        if(S.cash === 0 && owned.length > 0 && S.diff !== 'easy'){
+          S.props[owned[0]]--;
+          sfx('bad');
+          toast('🚨 ' + T('seized'), true);
+        } else {
+          sfx('bad');
+          toast('⚠️ ' + T('latePen') + ': -' + fmt(penalty), true);
+        }
+      }
+      save();
+      dirty = true;
+    }
+  }
+
+  // Market countdown
+  S.refreshIn--;
+  if(S.refreshIn <= 0){ genMarket(); dirty = (tab==='home' || tab==='market'); }
+
+  // Gold price walk every 4s
+  if(tickCnt % 4 === 0){
+    const chg = (Math.random()-0.49) * 0.045;
+    S.goldPrice = Math.max(1500, Math.round(S.goldPrice * (1 + chg)));
+    S.goldHist.push(S.goldPrice);
+    if(S.goldHist.length > 16) S.goldHist.shift();
+    if(tab==='bank') dirty = true;
+  }
+
+  // Listed stall NPC buyers
+  for(let i = S.inv.length - 1; i >= 0; i--){
+    const it = S.inv[i];
+    if(!it.listed) continue;
+    const mv = itemMarketVal(it);
+    const ratio = it.ask / Math.max(1, mv);
+    const prob = ratio <= 1.05 ? 0.25 : ratio <= 1.2 ? 0.12 : ratio <= 1.38 ? 0.045 : 0.01;
+    if(Math.random() < prob){
+      const taxRate = getDiff().tax;
+      const net = it.ask - Math.round(it.ask * taxRate);
+      const profit = net - it.cost;
+      S.cash += net;
+      S.stats.profit += profit;
+      S.stats.trades++;
+      if(profit > S.stats.best) S.stats.best = profit;
+      S.inv.splice(i, 1);
+      addXp(30);
+      sfx('cash');
+      toast(T('soldListMsg') + ' +' + fmt(net));
+      dirty = true;
+    }
+  }
+
+  // Savings interest every 60s (0.15%)
+  if(tickCnt % 60 === 0 && S.bank >= 1000){
+    const intr = Math.round(S.bank * 0.0015);
+    S.bank += intr;
+    toast(T('interestMsg') + ': +' + fmt(intr));
+    if(tab==='bank') dirty = true;
+  }
+
+  // Active city constructions countdown
+  if(S.builds && S.builds.length){
+    for(const b of S.builds){
+      if(b.state !== 'building') continue;
+      b.left = Math.max(0, b.left - 1);
+      const p = Math.min(100, Math.round(((b.total - b.left)/Math.max(1,b.total))*100));
+      const bar = $('bBar_' + b.id), txt = $('bTxt_' + b.id);
+      if(bar) bar.style.width = p + '%';
+      if(txt){
+        const ph = p<35?(S.lang==='tr'?'Temel Atılıyor':'Foundation'):p<75?(S.lang==='tr'?'Kaba İnşaat':'Structure'):(S.lang==='tr'?'İnce İşler':'Finishing');
+        txt.textContent = ph + ' · ' + b.left + 's';
+      }
+      if(b.left <= 0){
+        b.state = 'done';
+        addCompXp(b.xp || 30);
+        sfx('cash');
+        toast((S.lang==='tr'?'✅ İnşaat bitti! Şehir > İnşaat\'tan teslim al':'✅ Build finished! Deliver in City > Build'));
+        save();
+        dirty = (tab === 'estate');
+      }
+    }
+  }
+
+  // Auction countdown & rival auto-bids
+  if(auction && !auction.done){
+    auction.left--;
+    const tm = $('aucTm'); if(tm) tm.textContent = Math.max(0, auction.left) + 's';
+    if(auction.isMe && auction.left > 2 && Math.random() < 0.22){
+      auction.bid = Math.round(auction.bid * 1.06);
+      auction.isMe = false; auction.leader = ['@KeremOto','@ApexFlip','@TradeQueen'][Math.floor(Math.random()*3)];
+      if(tm) openAuctionModal();
+    }
+    if(auction.left <= 0){
+      auction.done = true;
+      if(auction.isMe && S.cash >= auction.bid){
+        S.cash -= auction.bid;
+        S.inv.unshift({ uid:'i_'+Math.random().toString(36).slice(2,9), cid:auction.cid, cost:auction.bid, mktMult:1.25, cond:100, rare:true, listed:false, ask:0 });
+        addXp(45); sfx('cash'); toast('🔨 ' + T('aucWin'));
+      } else {
+        toast('🔨 ' + T('aucLose'), true);
+      }
+      auction = null; closeModal(); save(); dirty = true;
+    }
+  }
+  // Random life event card every ~75s
+  eventCountdown--;
+  if(eventCountdown <= 0){
+    eventCountdown = 75;
+    if(!$('modalBg').classList.contains('on') && tab==='home') openLifeEvent();
+  }
+  if(tickCnt % 5 === 0){ checkAchievements(); save(); }
+  updateHeader();
+  const refBtn = $('btnRef');
+  if(refBtn) refBtn.textContent = '↻ ' + T('refreshBtn') + ' (' + S.refreshIn + 's)';
+  const br = $('btnRent');
+  if(br && S.rentPool >= 1) br.textContent = '🏢 ' + T('collect') + ' ' + fmt(S.rentPool);
+  const br2 = $('btnRent2');
+  if(br2){ br2.disabled = S.rentPool < 1; br2.textContent = T('collect') + ' ' + fmt(S.rentPool); }
+  if(dirty) render();
+}
+
+// Init
+load();
+loadAuth();
+if(!S.market || !S.market.length) genMarket();
+render();
+fetchLiveRates(false);
+fetchLiveCrypto();
+if(fbAuth && fbAuth.uid){ collectOnlinePayouts(); syncMyRank(); }
+setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
