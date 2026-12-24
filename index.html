@@ -136,6 +136,7 @@ input[type=text],select{width:100%;background:var(--card);border:1px solid var(-
     <div class="h-row">
       <div class="brand"><div class="logo">K</div><span>KasaGo</span></div>
       <div class="h-acts">
+        <button class="pill-btn" id="btnDiff" type="button" style="border-color:rgba(245,158,11,.45);color:#fbbf24">🟡</button>
         <button class="pill-btn" id="btnLang" type="button">TR</button>
         <button class="pill-btn" id="btnMute" type="button">🔊</button>
         <button class="pill-btn" id="btnMenu" type="button">⚙️</button>
@@ -169,7 +170,7 @@ input[type=text],select{width:100%;background:var(--card);border:1px solid var(-
 
 const SAVE_KEY = 'kasago_save_v1';
 window.KASAGO_CONFIG = {
-  version: '3.0',
+  version: '4.0',
   firebase: {
     apiKey: "AIzaSyC0fKxGDDddbNUY2_PJeB_NGBIWj7eStmU",
     authDomain: "kasago-game.firebaseapp.com",
@@ -182,6 +183,12 @@ window.KASAGO_CONFIG = {
 };
 const FB = window.KASAGO_CONFIG.firebase;
 const AUTH_KEY = 'kasago_fb_auth_v1';
+const DIFFS = {
+  easy:   { tr:'Çırak',          en:'Rookie', tax:0.02, upkeep:0.5, loanRate:0.015, icon:'🟢' },
+  normal: { tr:'Emlakçı',        en:'Broker', tax:0.06, upkeep:1.0, loanRate:0.03,  icon:'🟡' },
+  hard:   { tr:'Kurt Girişimci', en:'Tycoon', tax:0.13, upkeep:2.2, loanRate:0.055, icon:'🔴' }
+};
+const DIFF_ORDER = ['easy','normal','hard'];
 const EVENTS = [
   { id:'chip', cat:'tech', mult:1.32, tr:'Çip Krizi! Teknoloji +%32', en:'Chip Shortage! Tech +32%' },
   { id:'carboom', cat:'auto', mult:1.28, tr:'İkinci El Araç Patlaması +%28', en:'Used Car Boom +28%' },
@@ -221,7 +228,7 @@ const I18N = {
     gram:'gr',
     rankTitle:'Çarşı Sıralaması', rankNote:'Bu liste şu an yerel/demo sıralamasıdır. v2 sürümünde Firebase ile gerçek oyuncular bağlanacak.',
     you:'Sen', statsTitle:'Esnaf Özeti', totalProfit:'Toplam Al-Sat Kârı', trades:'İşlem Sayısı',
-    bestDeal:'En İyi Vurgun', reset:'Oyunu Sıfırla', close:'Kapat', repair:'Onar', cond:'Durum', repairedMsg:'Araç onarıldı! Değer fırladı', dailyBtn:'Günlük Ödül', dailyMsg:'Günlük ödül alındı', profileTitle:'Esnaf Profili', handleLbl:'Kullanıcı Adı (@)', regionLbl:'Bölge / Ülke', saveProf:'Kaydet', profSaved:'Profil kaydedildi', eventLbl:'Canlı Piyasa Olayı', fbReady:'v3 Firebase bulut senkronizasyonu için hazır.', fxTitle:'Canlı Döviz Kurları', fxLive:'Canlı', fxSim:'Çevrimdışı / Yedek', fxSync:'Kurları Güncelle', fxUpdated:'Güncellendi', fxOwn:'Eldeki', buy100:'Al 100', sellAll:'Sat', fxSource:'Kaynak: Frankfurter (merkez bankası referans kurları).', fxOk:'Canlı döviz kurları güncellendi', fxErr:'Canlı kur alınamadı, yedek kurlar kullanılıyor', onlineTab:'🌐 Oyuncular', postOnline:'🌐 Online', authTitle:'KasaGo Bulut Hesabı', loginTab:'Giriş Yap', signupTab:'Kayıt Ol', emailLbl:'E-posta', passLbl:'Şifre', signOut:'Çıkış Yap', loggedAs:'Bağlı hesap', onlineOk:'Canlı Firebase bağlantısı aktif!', onlineFail:'Bağlantı hatası', handleTaken:'Bu kullanıcı adı alınmış!', authNeed:'Önce giriş yapmalısın', listedOnline:'İlanın canlı çarşıya eklendi!', soldOnline:'Online ilanından ödeme geldi', onlineEmpty:'Henüz oyuncu ilanı yok. Depodan bir ürünü 🌐 Online ile satışa koy!', syncCloud:'Bulut Senkron', liveRank:'Canlı Firebase sıralaması',
+    bestDeal:'En İyi Vurgun', reset:'Oyunu Sıfırla', close:'Kapat', repair:'Onar', cond:'Durum', repairedMsg:'Araç onarıldı! Değer fırladı', dailyBtn:'Günlük Ödül', dailyMsg:'Günlük ödül alındı', profileTitle:'Esnaf Profili', handleLbl:'Kullanıcı Adı (@)', regionLbl:'Bölge / Ülke', saveProf:'Kaydet', profSaved:'Profil kaydedildi', eventLbl:'Canlı Piyasa Olayı', fbReady:'v3 Firebase bulut senkronizasyonu için hazır.', fxTitle:'Canlı Döviz Kurları', fxLive:'Canlı', fxSim:'Çevrimdışı / Yedek', fxSync:'Kurları Güncelle', fxUpdated:'Güncellendi', fxOwn:'Eldeki', buy100:'Al 100', sellAll:'Sat', fxSource:'Kaynak: Frankfurter (merkez bankası referans kurları).', fxOk:'Canlı döviz kurları güncellendi', fxErr:'Canlı kur alınamadı, yedek kurlar kullanılıyor', onlineTab:'🌐 Oyuncular', postOnline:'🌐 Online', authTitle:'KasaGo Bulut Hesabı', loginTab:'Giriş Yap', signupTab:'Kayıt Ol', emailLbl:'E-posta', passLbl:'Şifre', signOut:'Çıkış Yap', loggedAs:'Bağlı hesap', onlineOk:'Canlı Firebase bağlantısı aktif!', onlineFail:'Bağlantı hatası', handleTaken:'Bu kullanıcı adı alınmış!', authNeed:'Önce giriş yapmalısın', listedOnline:'İlanın canlı çarşıya eklendi!', soldOnline:'Online ilanından ödeme geldi', onlineEmpty:'Henüz oyuncu ilanı yok. Depodan bir ürünü 🌐 Online ile satışa koy!', syncCloud:'Bulut Senkron', liveRank:'Canlı Firebase sıralaması', diffLbl:'Zorluk', taxLbl:'Vergi', upkeepIn:'Vergi', upkeepPaid:'Vergi & Aidat kesildi', latePen:'Gecikme cezası', seized:'ÖDEME KRİZİ! 1 mülküne haciz konuldu!', coffeeUsed:'Hak Doldu (0/1)', coffeeLimit:'Günlük kahve hakkın doldu! (Yakında: +1)', coffeeDone:'Günlük kahve kullanıldı (0/1)', loanIntMsg:'Kredi faizi eklendi', inspect:'Ekspertiz', inspectOk:'Temiz! Gizli kusur yok', inspectBad:'Gizli kusur bulundu!', hiddenRisk:'Gizli risk', taxCut:'vergi',
     noMoney:'Yetersiz nakit!', noEnergy:'Enerji bitti! Kahve iç veya bekle.',
     boughtMsg:'Satın alındı', soldMsg:'Satıldı', rentMsg:'Kira toplandı',
     shiftMsg:'Mesai tamamlandı', offlineMsg:'Sen yokken kira birikti',
@@ -264,7 +271,7 @@ const I18N = {
     gram:'g',
     rankTitle:'Merchant Leaderboard', rankNote:'Local demo leaderboard for now. Real players sync via Firebase in v2.',
     you:'You', statsTitle:'Merchant Summary', totalProfit:'Total Flip Profit', trades:'Deals Closed',
-    bestDeal:'Best Flip', reset:'Reset Progress', close:'Close', repair:'Repair', cond:'Cond', repairedMsg:'Repaired! Value surged', dailyBtn:'Daily Bonus', dailyMsg:'Daily bonus claimed', profileTitle:'Merchant Profile', handleLbl:'Handle (@)', regionLbl:'Region / Country', saveProf:'Save', profSaved:'Profile saved', eventLbl:'Live Market Event', fbReady:'Ready for v3 Firebase cloud sync.', fxTitle:'Live FX Rates', fxLive:'Live', fxSim:'Offline / Fallback', fxSync:'Sync Rates', fxUpdated:'Updated', fxOwn:'Held', buy100:'Buy 100', sellAll:'Sell', fxSource:'Source: Frankfurter (central bank reference rates).', fxOk:'Live FX rates updated', fxErr:'Could not reach live rates, using fallback', onlineTab:'🌐 Players', postOnline:'🌐 Online', authTitle:'KasaGo Cloud Account', loginTab:'Log In', signupTab:'Sign Up', emailLbl:'Email', passLbl:'Password', signOut:'Sign Out', loggedAs:'Signed in as', onlineOk:'Live Firebase connected!', onlineFail:'Connection error', handleTaken:'Handle already taken!', authNeed:'Please sign in first', listedOnline:'Listing is live on the global market!', soldOnline:'Online sale payout received', onlineEmpty:'No player listings yet. Post an item from Storage via 🌐 Online!', syncCloud:'Cloud Sync', liveRank:'Live Firebase leaderboard',
+    bestDeal:'Best Flip', reset:'Reset Progress', close:'Close', repair:'Repair', cond:'Cond', repairedMsg:'Repaired! Value surged', dailyBtn:'Daily Bonus', dailyMsg:'Daily bonus claimed', profileTitle:'Merchant Profile', handleLbl:'Handle (@)', regionLbl:'Region / Country', saveProf:'Save', profSaved:'Profile saved', eventLbl:'Live Market Event', fbReady:'Ready for v3 Firebase cloud sync.', fxTitle:'Live FX Rates', fxLive:'Live', fxSim:'Offline / Fallback', fxSync:'Sync Rates', fxUpdated:'Updated', fxOwn:'Held', buy100:'Buy 100', sellAll:'Sell', fxSource:'Source: Frankfurter (central bank reference rates).', fxOk:'Live FX rates updated', fxErr:'Could not reach live rates, using fallback', onlineTab:'🌐 Players', postOnline:'🌐 Online', authTitle:'KasaGo Cloud Account', loginTab:'Log In', signupTab:'Sign Up', emailLbl:'Email', passLbl:'Password', signOut:'Sign Out', loggedAs:'Signed in as', onlineOk:'Live Firebase connected!', onlineFail:'Connection error', handleTaken:'Handle already taken!', authNeed:'Please sign in first', listedOnline:'Listing is live on the global market!', soldOnline:'Online sale payout received', onlineEmpty:'No player listings yet. Post an item from Storage via 🌐 Online!', syncCloud:'Cloud Sync', liveRank:'Live Firebase leaderboard', diffLbl:'Difficulty', taxLbl:'Tax', upkeepIn:'Tax', upkeepPaid:'Tax & upkeep paid', latePen:'Late penalty', seized:'DEFAULT! 1 property seized!', coffeeUsed:'Used (0/1)', coffeeLimit:'Daily coffee limit reached!', coffeeDone:'Daily coffee used (0/1)', loanIntMsg:'Loan interest charged', inspect:'Inspect', inspectOk:'Clean! No hidden defects', inspectBad:'Hidden defect found!', hiddenRisk:'Risk', taxCut:'tax',
     noMoney:'Not enough cash!', noEnergy:'Out of energy! Grab a coffee or wait.',
     boughtMsg:'Purchased', soldMsg:'Sold', rentMsg:'Rent collected',
     shiftMsg:'Shift completed', offlineMsg:'Offline rent earned',
@@ -335,6 +342,9 @@ const defaultState = () => ({
   fx:{ USD:0, EUR:0, GBP:0 },
   fxRates:{ USD:35.0, EUR:37.5, GBP:44.8 },
   fxMeta:{ live:false, date:'', loading:false },
+  diff:'normal',
+  upkeepLeft:45,
+  coffeeDay:'',
   lastTs:Date.now()
 });
 
@@ -379,6 +389,8 @@ function sfx(type){
 
 // --- Helpers ---
 const T = k => I18N[S.lang][k] ?? k;
+const getDiff = () => DIFFS[S.diff] || DIFFS.normal;
+const hasCoffeeRight = () => S.coffeeDay !== todayStr();
 const fmt = n => {
   const c = T('cur');
   const sign = n < 0 ? '-' : '';
@@ -801,9 +813,11 @@ function genMarket(){
     const price = Math.round(c.base * condFactor * evM * dealRoll * (isRare ? 1.10 : 1));
     const minAccept = Math.round(price * (0.76 + Math.random()*0.13));
     const valueEst = Math.round(c.base * evM * (isRare ? 1.24 : 1.04));
+    const hiddenDefect = isHot && !damaged && Math.random() < (S.diff==='hard' ? 0.38 : (S.diff==='normal' ? 0.24 : 0.10));
     list.push({
       uid: 'm_' + Math.random().toString(36).slice(2,9),
       cid: c.id, price, valueEst, minAccept, cond: condPct,
+      hiddenDefect, inspected:false,
       hot: isHot, rare: isRare, trend: (evM > 1 ? 1 : (evM < 1 ? -1 : (Math.random()>0.45?1:-1))),
       patience: 3, closed:false
     });
@@ -842,11 +856,18 @@ function doShift(){
 }
 
 function buyCoffee(){
+  if(!hasCoffeeRight()){
+    toast('☕ ' + T('coffeeLimit'), true);
+    sfx('bad');
+    return;
+  }
   const cost = 1500;
   if(S.cash < cost){ toast(T('noMoney'), true); sfx('bad'); return; }
   S.cash -= cost;
   S.energy = Math.min(100, S.energy + 40);
-  sfx('click');
+  S.coffeeDay = todayStr();
+  sfx('coin');
+  toast('☕ ' + T('coffeeDone'));
   save(); render();
 }
 
@@ -868,16 +889,40 @@ function buyDeal(uid, paidPrice=null){
   S.cash -= p;
   d.closed = true;
   const c = CATALOG.find(x => x.id === d.cid);
+  let finalCond = d.cond !== undefined ? d.cond : 100;
+  if(d.hiddenDefect && finalCond >= 100){
+    finalCond = Math.round(48 + Math.random()*24);
+    toast('⚠️ ' + T('inspectBad') + ' (%' + finalCond + ')', true);
+  }
   S.inv.unshift({
     uid:'i_' + Math.random().toString(36).slice(2,9),
     cid:d.cid, cost:p, mktMult: d.rare ? 1.24 : 1.03,
-    cond: d.cond !== undefined ? d.cond : 100,
+    cond: finalCond,
     rare:d.rare, listed:false, ask:0
   });
   addXp(22);
   sfx('cash');
   toast(T('boughtMsg') + ': ' + (S.lang==='tr'?c.tr:c.en));
   closeModal(); save(); render();
+}
+
+function inspectDeal(uid){
+  const d = S.market.find(x => x.uid === uid && !x.closed);
+  if(!d || d.inspected) return;
+  const fee = Math.max(400, Math.round(d.price * 0.03));
+  if(S.cash < fee){ toast(T('noMoney'), true); sfx('bad'); return; }
+  S.cash -= fee;
+  d.inspected = true;
+  if(d.hiddenDefect){
+    d.cond = Math.round(48 + Math.random()*24);
+    d.hiddenDefect = false;
+    sfx('bad');
+    toast('🔍 ' + T('inspectBad') + ' (%' + d.cond + ')', true);
+  } else {
+    sfx('coin');
+    toast('🔍 ' + T('inspectOk'));
+  }
+  save(); openBargain(uid); render();
 }
 
 function openBargain(uid){
@@ -903,10 +948,12 @@ function openBargain(uid){
       <button class="btn btn-em btn-sm" data-of="${o92}">${fmt(o92)}<br><small>-8%</small></button>
     </div>
     <div class="gap6">
+      ${!d.inspected ? `<button class="btn btn-amb w100" id="bgInsp">🔍 ${T('inspect')} (${fmt(Math.max(400, Math.round(d.price*0.03)))})</button>` : ''}
       <button class="btn btn-ghost w100" id="bgClose">${T('cancel')}</button>
     </div>
   `);
   $('bgClose').onclick = closeModal;
+  const bi = $('bgInsp'); if(bi) bi.onclick = () => inspectDeal(d.uid);
   $('modal').querySelectorAll('[data-of]').forEach(btn => {
     btn.onclick = () => {
       const offer = Number(btn.dataset.of);
@@ -933,7 +980,10 @@ function quickSell(uid){
   const idx = S.inv.findIndex(x => x.uid === uid);
   if(idx < 0) return;
   const it = S.inv[idx];
-  const val = Math.round(itemMarketVal(it) * 0.96);
+  const taxRate = getDiff().tax;
+  const gross = Math.round(itemMarketVal(it) * 0.96);
+  const tax = Math.round(gross * taxRate);
+  const val = gross - tax;
   const profit = val - it.cost;
   S.cash += val;
   S.stats.profit += profit;
@@ -942,7 +992,7 @@ function quickSell(uid){
   S.inv.splice(idx, 1);
   addXp(profit > 0 ? 25 : 8);
   sfx('cash');
-  toast(`${T('soldMsg')}: ${fmt(val)} (${profit>=0?'+':''}${fmt(profit)})`);
+  toast(`${T('soldMsg')}: ${fmt(val)} (-%${Math.round(taxRate*100)} ${T('taxCut')})`);
   save(); render();
 }
 
@@ -1128,6 +1178,8 @@ function updateHeader(){
   $('vNet').textContent = fmt(netWorth());
   $('vPass').textContent = '+' + fmt(passivePerSec());
   $('btnLang').textContent = S.lang.toUpperCase();
+  const bdEl = $('btnDiff');
+  if(bdEl){ const d = getDiff(); bdEl.textContent = d.icon + ' ' + (S.lang==='tr'?d.tr:d.en); }
   $('btnMute').textContent = S.muted ? '🔇' : '🔊';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
@@ -1155,7 +1207,7 @@ function renderHome(){
           <p>${T('rep')}: ${S.xp} / ${need} XP • ${T('energy')}: ${S.energy}/100</p>
           <span class="prof-pill" id="btnProf">👤 ${handleTxt} · ${esc(S.profile.region||'TR')}</span>
         </div>
-        <button class="btn btn-amb btn-sm" id="btnCoffee">☕ ${fmt(1500)}</button>
+        <button class="btn btn-amb btn-sm" id="btnCoffee" style="opacity:${hasCoffeeRight()?1:0.5}">${hasCoffeeRight() ? `☕ ${fmt(1500)} (1/1)` : `☕ ${T("coffeeUsed")}`}</button>
       </div>
       <div class="bar"><i style="width:${Math.min(100, S.energy)}%"></i></div>
       <div class="gap6" style="margin-top:11px">
@@ -1165,7 +1217,7 @@ function renderHome(){
       </div>
     </div>
 
-    <div class="sec-t"><span>${T('appsTitle')}</span><small>v3.0</small></div>
+    <div class="sec-t"><span>${T('appsTitle')}</span><small id="upkeepLbl">🧾 ${T("upkeepIn")}: ${S.upkeepLeft||45}s • v4.0</small></div>
     <div class="app-grid">
       <button class="app-ic" data-go="market"><div class="sq" style="background:linear-gradient(135deg,#059669,#10b981)">🛒${openDeals?`<i class="badge">${openDeals}</i>`:''}</div><span>${T('appMarket')}</span></button>
       <button class="app-ic" data-go="inv"><div class="sq" style="background:linear-gradient(135deg,#d97706,#f59e0b)">📦${S.inv.length?`<i class="badge">${S.inv.length}</i>`:''}</div><span>${T('appInv')}</span></button>
@@ -1500,6 +1552,14 @@ function bindView(){
 document.querySelectorAll('#nav button').forEach(b => {
   b.addEventListener('click', () => { tab = b.dataset.t; sfx('click'); render(); });
 });
+$('btnDiff').addEventListener('click', () => {
+  const idx = DIFF_ORDER.indexOf(S.diff);
+  S.diff = DIFF_ORDER[(idx + 1) % DIFF_ORDER.length];
+  const d = getDiff();
+  sfx('click');
+  toast(T('diffLbl') + ': ' + d.icon + ' ' + (S.lang==='tr'?d.tr:d.en) + ' (%' + Math.round(d.tax*100) + ' ' + T('taxLbl') + ')');
+  save(); render();
+});
 $('btnLang').addEventListener('click', () => { S.lang = S.lang==='tr'?'en':'tr'; save(); render(); });
 $('btnMute').addEventListener('click', () => { S.muted = !S.muted; save(); updateHeader(); });
 $('btnMenu').addEventListener('click', openStatsModal);
@@ -1519,6 +1579,44 @@ function tick(){
     if(S.event.left <= 0){ S.event = { id:null, cat:null, mult:1, left:0 }; dirty = true; }
   } else if(tickCnt % 32 === 12){
     triggerEvent(); dirty = true;
+  }
+
+  // 45s Tax, Upkeep & Loan Interest directly in RAM (fixed!)
+  S.upkeepLeft = (S.upkeepLeft !== undefined ? S.upkeepLeft : 45) - 1;
+  const ul = $('upkeepLbl');
+  if(ul) ul.textContent = '🧾 ' + T('upkeepIn') + ': ' + Math.max(0, S.upkeepLeft) + 's • v4.0';
+  if(S.upkeepLeft <= 0){
+    S.upkeepLeft = 45;
+    const d = getDiff();
+    if(S.loan > 0){
+      const intr = Math.round(S.loan * d.loanRate);
+      S.loan += intr;
+      toast('💳 ' + T('loanIntMsg') + ': +' + fmt(intr), true);
+    }
+    let propCount = 0;
+    for(const k in (S.props || {})) propCount += (S.props[k] || 0);
+    const totalAssets = propCount + (S.inv ? S.inv.length : 0);
+    if(totalAssets > 0){
+      const bill = Math.round(totalAssets * 500 * d.upkeep);
+      if(S.cash >= bill){
+        S.cash -= bill;
+        toast('🧾 ' + T('upkeepPaid') + ': -' + fmt(bill));
+      } else {
+        const penalty = Math.round(bill * 1.4);
+        S.cash = Math.max(0, S.cash - penalty);
+        const owned = Object.keys(S.props || {}).filter(k => S.props[k] > 0);
+        if(S.cash === 0 && owned.length > 0 && S.diff !== 'easy'){
+          S.props[owned[0]]--;
+          sfx('bad');
+          toast('🚨 ' + T('seized'), true);
+        } else {
+          sfx('bad');
+          toast('⚠️ ' + T('latePen') + ': -' + fmt(penalty), true);
+        }
+      }
+      save();
+      dirty = true;
+    }
   }
 
   // Market countdown
@@ -1542,15 +1640,17 @@ function tick(){
     const ratio = it.ask / Math.max(1, mv);
     const prob = ratio <= 1.05 ? 0.25 : ratio <= 1.2 ? 0.12 : ratio <= 1.38 ? 0.045 : 0.01;
     if(Math.random() < prob){
-      const profit = it.ask - it.cost;
-      S.cash += it.ask;
+      const taxRate = getDiff().tax;
+      const net = it.ask - Math.round(it.ask * taxRate);
+      const profit = net - it.cost;
+      S.cash += net;
       S.stats.profit += profit;
       S.stats.trades++;
       if(profit > S.stats.best) S.stats.best = profit;
       S.inv.splice(i, 1);
       addXp(30);
       sfx('cash');
-      toast(T('soldListMsg') + ' +' + fmt(it.ask));
+      toast(T('soldListMsg') + ' +' + fmt(net));
       dirty = true;
     }
   }
@@ -1583,6 +1683,6 @@ fetchLiveRates(false);
 if(fbAuth && fbAuth.uid){ collectOnlinePayouts(); syncMyRank(); }
 setInterval(tick, 1000);
 })();
-</script> <script src="difficulty.js"></script>
+</script>
 </body>
 </html>
