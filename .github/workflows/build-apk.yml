@@ -49,6 +49,41 @@ jobs:
           PY
           grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
 
+      - name: Generate Android App Icons
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - << 'PY'
+          import os
+          from PIL import Image
+          src = None
+          for name in ["icon.png", "icon.jpg", "icon.jpeg"]:
+              if os.path.exists(name):
+                  src = name
+                  break
+          if src:
+              im = Image.open(src).convert("RGBA")
+              w, h = im.size
+              m = int(min(w, h) * 0.08)
+              im = im.crop((m, m, w - m, h - m))
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              for folder, sz in sizes.items():
+                  d = f"android/app/src/main/res/{folder}"
+                  os.makedirs(d, exist_ok=True)
+                  r = im.resize((sz, sz), Image.LANCZOS)
+                  r.save(f"{d}/ic_launcher.png")
+                  r.save(f"{d}/ic_launcher_round.png")
+                  r.save(f"{d}/ic_launcher_foreground.png")
+              print("Icons generated from", src)
+          else:
+              print("No icon.png/icon.jpg found, keeping default")
+          PY
+
       - name: Build Debug APK
         working-directory: android
         run: |
